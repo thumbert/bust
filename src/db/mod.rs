@@ -8,6 +8,7 @@ pub mod isone;
 pub mod nodal;
 pub mod nrc;
 pub mod nyiso;
+pub mod pjm;
 pub mod prod_db;
 pub mod statistics_canada;
 pub mod ui;

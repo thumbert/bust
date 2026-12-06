@@ -426,11 +426,7 @@ FROM basic WHERE 1=1"#,
         let resource_type = ResourceType::from_str(&_n2).unwrap();
         let resource_id: i32 = row.get::<usize, i32>(3)?;
         let location: Option<String> = row.get::<usize, Option<String>>(4)?;
-        let price: Option<Decimal> = match row.get_ref_unwrap(5) {
-            duckdb::types::ValueRef::Decimal(v) => Some(v),
-            duckdb::types::ValueRef::Null => None,
-            _ => None,
-        };
+        let price: Option<Decimal> = row.get(5)?;
         let _micros6: i64 = row.get::<usize, i64>(6)?;
         let start_time = Time::midnight() + _micros6.microseconds();
         Ok(Record {

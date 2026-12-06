@@ -1,6 +1,5 @@
 use jiff::{
-    civil::{self as jc, date, Date},
-    ToSpan,
+    ToSpan, civil::{self as jc, Date, date}, tz::TimeZone,
 };
 use pest::{iterators::Pair, Parser};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
@@ -8,7 +7,7 @@ use std::fmt::Formatter;
 
 use std::{error::Error, fmt, str::FromStr};
 
-use crate::interval::{interval_base::IntervalLike, month_tz::MonthTz, term::Term};
+use crate::interval::{interval_base::{DateExt, IntervalLike}, month_tz::MonthTz, term::Term, term_tz::TermTz};
 
 use super::term::{ParseError, Rule, TermParser};
 
@@ -133,8 +132,19 @@ impl Month {
         })
     }
 
-    pub fn with_tz(&self, tz: &str) -> MonthTz {
-        MonthTz::containing(self.start().in_tz(tz).unwrap())
+    pub fn in_tz(&self, name: &str) -> MonthTz {
+        MonthTz::containing(self.start().in_tz(name).unwrap())
+    }
+
+    pub fn to_zoned_month(&self, tz: TimeZone) -> MonthTz {
+        MonthTz::containing(self.start().to_zoned(tz).unwrap())
+    }
+
+    pub fn to_zoned_term(&self, tz: TimeZone) -> TermTz {
+        TermTz::new(
+            self.start().date().to_zoned_date(tz.clone()),
+            self.end().date().to_zoned_date(tz.clone())
+        ).unwrap()
     }
 }
 

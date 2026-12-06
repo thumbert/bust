@@ -10,8 +10,7 @@ use crate::db::{
         electricity_demand_final::HqFinalizedTotalDemandArchive,
         electricity_demand_prelim::HqPrelimTotalDemandArchive, fuel_mix::HqFuelMixArchive,
     }, ieso::{
-        da_lmp_area::IesoDaLmpAreaArchive, generation_output_by_fuel::IesoGenOutputByFuelArchive,
-        vgforecast_summary::IesoVGForecastSummaryArchive,
+        da_lmp_area::IesoDaLmpAreaArchive, generation_output_by_fuel::IesoGenOutputByFuelArchive, rt_lmp_area::IesoRtLmpAreaArchive, rt_lmp_nodes::IesoRtLmpNodalArchive, rt_lmp_zones::IesoRtLmpZonalArchive, vgforecast_summary::IesoVGForecastSummaryArchive,
     }, isone::{
         actual_interchange_archive::IsoneActualInterchangeArchive, binding_constraints_da::IsoneDaBindingConstraintsArchive, calendar_events::IsoneEventsCalendarArchive, dalmp_archive::IsoneDaLmpArchive, ftr_prices_archive::IsoneFtrPricesArchive, fuelmix_archive::IsoneFuelMixArchive, masked_data::{
             ara_archive::IsoneAraBidsOffersArchive,
@@ -28,7 +27,7 @@ use crate::db::{
         scheduled_outages::NyisoScheduledOutagesArchive,
         transmission_outages_da::NyisoTransmissionOutagesDaArchive,
         zonal_uplift::NyisoZonalUpliftArchive,
-    }, statistics_canada::electricity_production::StatisticsCanadaGenerationArchive, ui::eod_settlements::views_asof_date::UiEodSettlementsAsOfDateArchive,
+    }, pjm::ptid_table::PjmPtidTableArchive, statistics_canada::electricity_production::StatisticsCanadaGenerationArchive, ui::eod_settlements::views_asof_date::UiEodSettlementsAsOfDateArchive,
 };
 
 use super::{
@@ -135,6 +134,27 @@ impl ProdDb {
         IesoDaLmpZonalArchive {
             base_dir: "/home/adrian/Downloads/Archive/Ieso/DaLmp/Zone".to_string(),
             duckdb_path: "/home/adrian/Downloads/Archive/DuckDB/ieso/da_lmp.duckdb".to_string(),
+        }
+    }
+
+    pub fn ieso_rtlmp_area() -> IesoRtLmpAreaArchive {
+        IesoRtLmpAreaArchive {
+            base_dir: "/home/adrian/Downloads/Archive/Ieso/RtLmp/Area".to_string(),
+            duckdb_path: "/home/adrian/Downloads/Archive/DuckDB/ieso/rt_lmp.duckdb".to_string(),
+        }
+    }
+
+    pub fn ieso_rtlmp_nodes() -> IesoRtLmpNodalArchive {
+        IesoRtLmpNodalArchive {
+            base_dir: "/home/adrian/Downloads/Archive/Ieso/RtLmp/Node".to_string(),
+            duckdb_path: "/home/adrian/Downloads/Archive/DuckDB/ieso/rt_lmp.duckdb".to_string(),
+        }
+    }
+
+    pub fn ieso_rtlmp_zonal() -> IesoRtLmpZonalArchive {
+        IesoRtLmpZonalArchive {
+            base_dir: "/home/adrian/Downloads/Archive/Ieso/RtLmp/Zone".to_string(),
+            duckdb_path: "/home/adrian/Downloads/Archive/DuckDB/ieso/rt_lmp.duckdb".to_string(),
         }
     }
 
@@ -480,6 +500,14 @@ impl ProdDb {
         NyisoZonalUpliftArchive {
             base_dir: "/home/adrian/Downloads/Archive/Nyiso/ZonalUplift".to_string(),
             duckdb_path: "/home/adrian/Downloads/Archive/DuckDB/nyiso/zonal_uplift.duckdb"
+                .to_string(),
+        }
+    }
+
+    pub fn pjm_ptid_table() -> PjmPtidTableArchive {
+        PjmPtidTableArchive {
+            base_dir: "/home/adrian/Downloads/Archive/Pjm/PnodeTable".to_string(),
+            duckdb_path: "/home/adrian/Downloads/Archive/DuckDB/pjm/ptid_table.duckdb"
                 .to_string(),
         }
     }

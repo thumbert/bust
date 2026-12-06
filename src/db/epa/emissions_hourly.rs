@@ -1117,18 +1117,10 @@ LIMIT {};",
         let _n5 = 719528 + row.get::<usize, i32>(5)?;
         let date = Date::ZERO + _n5.days();
         let hour: u8 = row.get::<usize, u8>(6)?;
-        let operating_time: Option<Decimal> = match row.get_ref_unwrap(7) {
-            duckdb::types::ValueRef::Decimal(v) => Some(v),
-            duckdb::types::ValueRef::Null => None,
-            _ => None,
-        };
+        let operating_time: Option<Decimal> = row.get(7)?;
         let gross_load: Option<u16> = row.get::<usize, Option<u16>>(8)?;
         let steam_load: Option<f32> = row.get::<usize, Option<f32>>(9)?;
-        let so2_mass: Option<Decimal> = match row.get_ref_unwrap(10) {
-            duckdb::types::ValueRef::Decimal(v) => Some(v),
-            duckdb::types::ValueRef::Null => None,
-            _ => None,
-        };
+        let so2_mass: Option<Decimal> = row.get(10)?;
         let _n11 = match row.get_ref_unwrap(11).to_owned() {
             duckdb::types::Value::Enum(v) => Some(v),
             duckdb::types::Value::Null => None,
@@ -1136,11 +1128,7 @@ LIMIT {};",
         };
         let so2_mass_measure_indicator =
             _n11.map(|s| So2MassMeasureIndicator::from_str(&s).unwrap());
-        let so2_rate: Option<Decimal> = match row.get_ref_unwrap(12) {
-            duckdb::types::ValueRef::Decimal(v) => Some(v),
-            duckdb::types::ValueRef::Null => None,
-            _ => None,
-        };
+        let so2_rate: Option<Decimal> = row.get(12)?;
         let _n13 = match row.get_ref_unwrap(13).to_owned() {
             duckdb::types::Value::Enum(v) => Some(v),
             duckdb::types::Value::Null => None,
@@ -1148,11 +1136,7 @@ LIMIT {};",
         };
         let so2_rate_measure_indicator =
             _n13.map(|s| So2RateMeasureIndicator::from_str(&s).unwrap());
-        let co2_mass: Option<Decimal> = match row.get_ref_unwrap(14) {
-            duckdb::types::ValueRef::Decimal(v) => Some(v),
-            duckdb::types::ValueRef::Null => None,
-            _ => None,
-        };
+        let co2_mass: Option<Decimal> = row.get(14)?;
         let _n15 = match row.get_ref_unwrap(15).to_owned() {
             duckdb::types::Value::Enum(v) => Some(v),
             duckdb::types::Value::Null => None,
@@ -1160,11 +1144,7 @@ LIMIT {};",
         };
         let co2_mass_measure_indicator =
             _n15.map(|s| Co2MassMeasureIndicator::from_str(&s).unwrap());
-        let co2_rate: Option<Decimal> = match row.get_ref_unwrap(16) {
-            duckdb::types::ValueRef::Decimal(v) => Some(v),
-            duckdb::types::ValueRef::Null => None,
-            _ => None,
-        };
+        let co2_rate: Option<Decimal> = row.get(16)?;
         let _n17 = match row.get_ref_unwrap(17).to_owned() {
             duckdb::types::Value::Enum(v) => Some(v),
             duckdb::types::Value::Null => None,
@@ -1172,11 +1152,7 @@ LIMIT {};",
         };
         let co2_rate_measure_indicator =
             _n17.map(|s| Co2RateMeasureIndicator::from_str(&s).unwrap());
-        let nox_mass: Option<Decimal> = match row.get_ref_unwrap(18) {
-            duckdb::types::ValueRef::Decimal(v) => Some(v),
-            duckdb::types::ValueRef::Null => None,
-            _ => None,
-        };
+        let nox_mass: Option<Decimal> = row.get(18)?;
         let _n19 = match row.get_ref_unwrap(19).to_owned() {
             duckdb::types::Value::Enum(v) => Some(v),
             duckdb::types::Value::Null => None,
@@ -1184,11 +1160,7 @@ LIMIT {};",
         };
         let nox_mass_measure_indicator =
             _n19.map(|s| NoxMassMeasureIndicator::from_str(&s).unwrap());
-        let nox_rate: Option<Decimal> = match row.get_ref_unwrap(20) {
-            duckdb::types::ValueRef::Decimal(v) => Some(v),
-            duckdb::types::ValueRef::Null => None,
-            _ => None,
-        };
+        let nox_rate: Option<Decimal> = row.get(20)?;
         let _n21 = match row.get_ref_unwrap(21).to_owned() {
             duckdb::types::Value::Enum(v) => Some(v),
             duckdb::types::Value::Null => None,
@@ -1196,11 +1168,7 @@ LIMIT {};",
         };
         let nox_rate_measure_indicator =
             _n21.map(|s| NoxRateMeasureIndicator::from_str(&s).unwrap());
-        let heat_input: Option<Decimal> = match row.get_ref_unwrap(22) {
-            duckdb::types::ValueRef::Decimal(v) => Some(v),
-            duckdb::types::ValueRef::Null => None,
-            _ => None,
-        };
+        let heat_input: Option<Decimal> = row.get(22)?;
         let _n23 = match row.get_ref_unwrap(23).to_owned() {
             duckdb::types::Value::Enum(v) => Some(v),
             duckdb::types::Value::Null => None,

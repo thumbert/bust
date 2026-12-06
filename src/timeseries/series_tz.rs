@@ -481,12 +481,16 @@ mod tests {
     fn test_different_intervals() {
         let mut ts: SeriesTz<_, f64> = SeriesTz::new();
         assert_eq!(ts.len(), 0);
-        ts.push((date(2022, 1, 1).with_tz(&ISONE.tz), 1.0));
+        ts.push((date(2022, 1, 1).to_zoned_date(ISONE.tz.clone()), 1.0));
     }
 
     #[test]
     fn test_timeseries_add() {
-        let hours = "Jan25".parse::<Term>().unwrap().with_tz(&ISONE.tz).hours();
+        let hours = "Jan25"
+            .parse::<Term>()
+            .unwrap()
+            .to_zoned_term(ISONE.tz.clone())
+            .hours();
         // add a scalar
         let ts1: SeriesTz<HourTz, f64> = SeriesTz::fill(hours.clone(), 1.0);
         let res = ts1.clone() + 2.0;

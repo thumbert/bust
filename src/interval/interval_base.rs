@@ -7,7 +7,7 @@ use jiff::{
 use crate::interval::{date_tz::DateTz, hour_tz::HourTz, month_tz::MonthTz, term_tz::TermTz};
 
 pub trait DateExt {
-    fn with_tz(&self, tz: &TimeZone) -> DateTz;
+    fn to_zoned_date(&self, tz: TimeZone) -> DateTz;
 
     fn up_to(&self, end: Self) -> Vec<Self>
     where
@@ -15,9 +15,9 @@ pub trait DateExt {
 }
 
 impl DateExt for Date {
-    fn with_tz(&self, tz: &TimeZone) -> DateTz {
+    fn to_zoned_date(&self, tz: TimeZone) -> DateTz {
         let dt = self.at(0, 0, 0, 0);
-        DateTz::containing(&dt.to_zoned(tz.clone()).unwrap())
+        DateTz::containing(&dt.to_zoned(tz).unwrap())
     }
 
     /// Up to and including the end date

@@ -42,10 +42,15 @@ impl Term {
         Some(Term { start, end })
     }
 
-    pub fn with_tz(&self, tz: &TimeZone) -> TermTz {
+    pub fn in_tz(&self, tz: &str) -> TermTz {
+        let tz = TimeZone::get(tz).unwrap();
+        self.to_zoned_term(tz)
+    }
+
+    pub fn to_zoned_term(&self, tz: TimeZone) -> TermTz {
         TermTz {
-            start_date: self.start.with_tz(tz),
-            end_date: self.end.with_tz(tz),
+            start_date: self.start.to_zoned_date(tz.clone()),
+            end_date: self.end.to_zoned_date(tz.clone()),
         }
     }
 

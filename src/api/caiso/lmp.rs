@@ -20,7 +20,7 @@ use crate::{
     utils::lib_duckdb::open_with_retry,
     utils::serde_helpers::{serialize_zoned_as_offset, deserialize_zoned_assume_la}
 };
-use duckdb::{types::ValueRef, AccessMode, Connection, Result};
+use duckdb::{AccessMode, Connection, Result};
 use itertools::Itertools;
 use jiff::{civil::Date, Timestamp, ToSpan, Zoned};
 use rust_decimal::Decimal;
@@ -522,10 +522,7 @@ ORDER BY node_id, day;
             date: Date::ZERO.checked_add(n.days()).unwrap(),
             node_id: row.get(0).unwrap(),
             bucket,
-            value: match row.get_ref_unwrap(2) {
-                ValueRef::Decimal(v) => v,
-                _ => Decimal::MIN,
-            },
+            value: row.get(2)?,
         })
     })?;
     let prices: Vec<RowD> = prices_iter.map(|e| e.unwrap()).collect();
@@ -621,10 +618,7 @@ ORDER BY node_id, month_beginning;
             month: month(month_tz.start_date().year(), month_tz.start_date().month()),
             node_id: row.get(0).unwrap(),
             bucket,
-            value: match row.get_ref_unwrap(2) {
-                ValueRef::Decimal(v) => v,
-                _ => Decimal::MIN,
-            },
+            value: row.get(2)?,
         })
     })?;
     let prices: Vec<RowM> = prices_iter.map(|e| e.unwrap()).collect();
@@ -722,10 +716,7 @@ ORDER BY t.term, d.node_id;
             term: row.get(0).unwrap(),
             node_id: row.get(1).unwrap(),
             bucket,
-            value: match row.get_ref_unwrap(2) {
-                ValueRef::Decimal(v) => v,
-                _ => Decimal::MIN,
-            },
+            value: row.get(2)?,
         })
     })?;
     let prices: Vec<RowT> = prices_iter.map(|e| e.unwrap()).collect();

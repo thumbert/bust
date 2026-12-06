@@ -951,11 +951,7 @@ LIMIT {};",
         let product_bid_mrid: Option<String> = row.get::<usize, Option<String>>(7)?;
         let market_product_desc: Option<String> = row.get::<usize, Option<String>>(8)?;
         let market_product_type: Option<String> = row.get::<usize, Option<String>>(9)?;
-        let self_sched_mw: Option<Decimal> = match row.get_ref_unwrap(10) {
-            duckdb::types::ValueRef::Decimal(v) => Some(v),
-            duckdb::types::ValueRef::Null => None,
-            _ => None,
-        };
+        let self_sched_mw: Option<Decimal> = row.get(10)?;
         let _micros11: Option<i64> = row.get::<usize, Option<i64>>(11)?;
         let sch_bid_time_interval_start = _micros11.map(|micros| {
             Zoned::new(
@@ -970,37 +966,17 @@ LIMIT {};",
                 TimeZone::get("America/Los_Angeles").unwrap(),
             )
         });
-        let sch_bid_xaxis_data: Option<Decimal> = match row.get_ref_unwrap(13) {
-            duckdb::types::ValueRef::Decimal(v) => Some(v),
-            duckdb::types::ValueRef::Null => None,
-            _ => None,
-        };
-        let sch_bid_y1axis_data: Option<Decimal> = match row.get_ref_unwrap(14) {
-            duckdb::types::ValueRef::Decimal(v) => Some(v),
-            duckdb::types::ValueRef::Null => None,
-            _ => None,
-        };
-        let sch_bid_y2axis_data: Option<Decimal> = match row.get_ref_unwrap(15) {
-            duckdb::types::ValueRef::Decimal(v) => Some(v),
-            duckdb::types::ValueRef::Null => None,
-            _ => None,
-        };
+        let sch_bid_xaxis_data: Option<Decimal> = row.get(13)?;
+        let sch_bid_y1axis_data: Option<Decimal> = row.get(14)?;
+        let sch_bid_y2axis_data: Option<Decimal> = row.get(15)?;
         let _n16 = match row.get_ref_unwrap(16).to_owned() {
             duckdb::types::Value::Enum(v) => Some(v),
             duckdb::types::Value::Null => None,
             v => panic!("Unexpected value type {v:?} for enum sch_bid_curve_type"),
         };
         let sch_bid_curve_type = _n16.map(|s| SchBidCurveType::from_str(&s).unwrap());
-        let min_eoh_state_of_charge: Option<Decimal> = match row.get_ref_unwrap(17) {
-            duckdb::types::ValueRef::Decimal(v) => Some(v),
-            duckdb::types::ValueRef::Null => None,
-            _ => None,
-        };
-        let max_eoh_state_of_charge: Option<Decimal> = match row.get_ref_unwrap(18) {
-            duckdb::types::ValueRef::Decimal(v) => Some(v),
-            duckdb::types::ValueRef::Null => None,
-            _ => None,
-        };
+        let min_eoh_state_of_charge: Option<Decimal> = row.get(17)?;
+        let max_eoh_state_of_charge: Option<Decimal> = row.get(18)?;
         Ok(Record {
             hour_beginning,
             resource_type,

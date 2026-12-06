@@ -5,7 +5,7 @@ use actix_web::middleware::{self, Logger};
 use actix_web::web::Data;
 use actix_web::{get, App, HttpResponse, HttpServer, Responder};
 use bust::api::epa::hourly_emissions::EpaEmissionsDbProvider;
-use bust::api::{admin, caiso, epa, hq, ieso, isone, nodal, nrc, nyiso};
+use bust::api::{admin, caiso, epa, hq, ieso, isone, nodal, nrc, nyiso, pjm};
 use bust::db::prod_db::ProdDb;
 use clap::Parser;
 use env_logger::Env;
@@ -108,6 +108,7 @@ async fn main() -> std::io::Result<()> {
             .app_data(Data::new(ProdDb::nyiso_scheduled_outages()))
             .app_data(Data::new(ProdDb::nyiso_transmission_outages_da()))
             .app_data(Data::new(ProdDb::nyiso_zonal_uplift()))
+            .app_data(Data::new(ProdDb::pjm_ptid_table()))
             .app_data(Data::new(ProdDb::ui_eod_settlements_asof_date()))
             .app_data(Data::from(
                 Arc::new(ProdDb {}) as Arc<dyn EpaEmissionsDbProvider>
@@ -186,6 +187,8 @@ async fn main() -> std::io::Result<()> {
             .service(nyiso::scheduled_outages::api_scheduled_outages)
             .service(nyiso::transmission_outages::api_transmission_outages_da)
             .service(nyiso::zonal_uplift::get_data_api)
+            // PJM
+            .service(pjm::ptid_table::get_data_api)
             // UI
             .service(bust::api::ui::eod_settlements::views_asof_date::get_data_api)
             .service(bust::api::ui::eod_settlements::views_asof_date::get_users_views)

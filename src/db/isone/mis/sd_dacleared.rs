@@ -496,14 +496,8 @@ LIMIT {};",
             Timestamp::from_microsecond(_micros9).unwrap(),
             TimeZone::get("America/New_York").unwrap(),
         );
-        let ownership_share: Decimal = match row.get_ref_unwrap(10) {
-            duckdb::types::ValueRef::Decimal(v) => v,
-            _ => Decimal::MIN,
-        };
-        let cleared_mw: Decimal = match row.get_ref_unwrap(11) {
-            duckdb::types::ValueRef::Decimal(v) => v,
-            _ => Decimal::MIN,
-        };
+        let ownership_share: Decimal = row.get(10)?;
+        let cleared_mw: Decimal = row.get(11)?;
         Ok(Record {
             report_date,
             version,

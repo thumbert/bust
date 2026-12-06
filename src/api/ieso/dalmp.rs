@@ -1,7 +1,7 @@
 use actix_web::{get, web, HttpResponse, Responder};
 
 use duckdb::{
-    types::{Value, ValueRef},
+    types::{FromSql, Value},
     AccessMode, Config, Connection, Result,
 };
 use itertools::Itertools;
@@ -183,10 +183,7 @@ ORDER BY component, location_name, hour_beginning;
             hour_beginning: Timestamp::from_microsecond(micro).unwrap(),
             location_name: row.get(1).unwrap(),
             component: row.get::<usize, String>(2).unwrap().parse().unwrap(),
-            value: match row.get_ref_unwrap(3) {
-                ValueRef::Decimal(v) => v,
-                _ => Decimal::MIN,
-            },
+            value: row.get(3)?,
         })
     })?;
     let prices: Vec<Row> = prices_iter.map(|e| e.unwrap()).collect();
@@ -246,10 +243,7 @@ ORDER BY component, location_name, day;
             location_name: row.get(1).unwrap(),
             component: row.get::<usize, String>(0).unwrap().parse().unwrap(),
             bucket: Bucket::Atc, // TODO
-            value: match row.get_ref_unwrap(4) {
-                ValueRef::Decimal(v) => v,
-                _ => Decimal::MIN,
-            },
+            value: row.get(4)?,
         })
     })?;
     let prices: Vec<RowD> = prices_iter.map(|e| e.unwrap()).collect();
@@ -295,11 +289,8 @@ ORDER BY location_name, day;
         let prices = match row.get_ref(2).unwrap().to_owned() {
             Value::List(values) => values
                 .iter()
-                .map(|e| match e {
-                    Value::Decimal(v) => v.to_owned(),
-                    _ => panic!("Expected a decimal"),
-                })
-                .collect::<Vec<Decimal>>(),
+                .map(|e| Decimal::column_result(e.into()))
+                .collect::<duckdb::types::FromSqlResult<Vec<_>>>()?,
             _ => panic!("Expected a list of decimals"),
         };
         Ok(RowWide {

@@ -352,18 +352,9 @@ FROM da_lmp WHERE 1=1"#,
             TimeZone::get("America/New_York").unwrap(),
         );
         let ptid: u32 = row.get::<usize, u32>(1)?;
-        let lmp: Decimal = match row.get_ref_unwrap(2) {
-            duckdb::types::ValueRef::Decimal(v) => v,
-            _ => Decimal::MIN,
-        };
-        let mcc: Decimal = match row.get_ref_unwrap(3) {
-            duckdb::types::ValueRef::Decimal(v) => v,
-            _ => Decimal::MIN,
-        };
-        let mcl: Decimal = match row.get_ref_unwrap(4) {
-            duckdb::types::ValueRef::Decimal(v) => v,
-            _ => Decimal::MIN,
-        };
+        let lmp: Decimal = row.get(2)?;
+        let mcc: Decimal = row.get(3)?;
+        let mcl: Decimal = row.get(4)?;
         Ok(Record {
             hour_beginning,
             ptid,
@@ -438,10 +429,7 @@ FROM da_lmp WHERE 1=1"#,
             TimeZone::get("America/New_York").unwrap(),
         );
         let ptid: u32 = row.get::<usize, u32>(1)?;
-        let mcc: Decimal = match row.get_ref_unwrap(2) {
-            duckdb::types::ValueRef::Decimal(v) => v,
-            _ => Decimal::MIN,
-        };
+        let mcc: Decimal = row.get(2)?;
         Ok(RecordMcc {
             hour_beginning,
             ptid,

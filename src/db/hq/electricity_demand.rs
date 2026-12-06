@@ -235,10 +235,7 @@ LIMIT {};",
             Timestamp::from_microsecond(_micros0).unwrap(),
             TimeZone::get("America/New_York").unwrap(),
         );
-        let value: Decimal = match row.get_ref_unwrap(1) {
-            duckdb::types::ValueRef::Decimal(v) => v,
-            _ => Decimal::MIN,
-        };
+        let value: Decimal = row.get(1)?;
         Ok(Record { start_15min, value })
     })?;
     let results: Vec<Record> = rows.collect::<Result<_, _>>()?;

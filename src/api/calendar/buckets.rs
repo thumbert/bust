@@ -65,7 +65,7 @@ async fn api_count_hours(query: web::Query<ApiQuery>) -> impl Responder {
         .map(|t| {
             t.parse::<Term>()
                 .map_err(|e| e.to_string())
-                .map(|term| term.with_tz(&tz))
+                .map(|term| term.to_zoned_term(tz.clone()))
         })
         .collect();
 

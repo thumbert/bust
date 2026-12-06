@@ -187,14 +187,8 @@ LIMIT {};",
         let auction_month: String = row.get::<usize, String>(1)?;
         let forward_month: String = row.get::<usize, String>(2)?;
         let location: String = row.get::<usize, String>(3)?;
-        let clearing_price: Decimal = match row.get_ref_unwrap(4) {
-            duckdb::types::ValueRef::Decimal(v) => v,
-            _ => Decimal::MIN,
-        };
-        let awarded_mw: Decimal = match row.get_ref_unwrap(5) {
-            duckdb::types::ValueRef::Decimal(v) => v,
-            _ => Decimal::MIN,
-        };
+        let clearing_price: Decimal = row.get(4)?;
+        let awarded_mw: Decimal = row.get(5)?;
         Ok(Record {
             capability_period,
             auction_month,

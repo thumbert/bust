@@ -9,7 +9,7 @@ use crate::{
     interval::month::Month,
     utils::lib_duckdb::{open_with_retry, WithRetry},
 };
-use duckdb::{types::ValueRef, AccessMode, Result};
+use duckdb::{AccessMode, Result};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 
@@ -174,18 +174,9 @@ ORDER BY p.source_ptid, p.sink_ptid, month;
                 sink_ptid: row.get(1).unwrap(),
                 month: row.get(2).unwrap(),
                 bucket: bucket.to_string(),
-                source_price: match row.get_ref_unwrap(3) {
-                    ValueRef::Decimal(v) => v,
-                    _ => Decimal::MIN,
-                },
-                sink_price: match row.get_ref_unwrap(4) {
-                    ValueRef::Decimal(v) => v,
-                    _ => Decimal::MIN,
-                },
-                settle_price: match row.get_ref_unwrap(5) {
-                    ValueRef::Decimal(v) => v,
-                    _ => Decimal::MIN,
-                },
+                source_price: row.get(3)?,
+                sink_price: row.get(4)?,
+                settle_price: row.get(5)?,
             })
         })?;
         let mut ps: Vec<Row> = prices_iter.map(|e| e.unwrap()).collect();

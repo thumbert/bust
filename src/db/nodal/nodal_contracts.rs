@@ -111,27 +111,11 @@ LIMIT {};", l));
         let lot_limit_group: String = row.get::<usize, String>(6)?;
         let group_commodity_code: String = row.get::<usize, String>(7)?;
         let count_of_expiries: i32 = row.get::<usize, i32>(8)?;
-        let block_exchange_fee: Decimal = match row.get_ref_unwrap(9) {
-            duckdb::types::ValueRef::Decimal(v) => v,
-            _ => Decimal::MIN,
-        };
-        let screen_exchange_fee: Decimal = match row.get_ref_unwrap(10) {
-            duckdb::types::ValueRef::Decimal(v) => v,
-            _ => Decimal::MIN,
-        };
-        let efp_exchange_fee: Option<Decimal> = match row.get_ref_unwrap(11) {
-            duckdb::types::ValueRef::Decimal(v) => Some(v),
-            duckdb::types::ValueRef::Null => None,
-            _ => None,
-        };
-        let clearing_fee: Decimal = match row.get_ref_unwrap(12) {
-            duckdb::types::ValueRef::Decimal(v) => v,
-            _ => Decimal::MIN,
-        };
-        let settlement_or_option_exercise_assignment_fee: Decimal = match row.get_ref_unwrap(13) {
-            duckdb::types::ValueRef::Decimal(v) => v,
-            _ => Decimal::MIN,
-        };
+        let block_exchange_fee: Decimal = row.get(9)?;
+        let screen_exchange_fee: Decimal = row.get(10)?;
+        let efp_exchange_fee: Option<Decimal> = row.get(11)?;
+        let clearing_fee: Decimal = row.get(12)?;
+        let settlement_or_option_exercise_assignment_fee: Decimal = row.get(13)?;
         let gmi_exch: String = row.get::<usize, String>(14)?;
         let gmi_fc: String = row.get::<usize, String>(15)?;
         let description: String = row.get::<usize, String>(16)?;

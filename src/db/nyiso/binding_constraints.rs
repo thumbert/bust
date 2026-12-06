@@ -461,10 +461,7 @@ LIMIT {};",
         let limiting_facility: String = row.get::<usize, String>(2)?;
         let facility_ptid: i64 = row.get::<usize, i64>(3)?;
         let contingency: String = row.get::<usize, String>(4)?;
-        let constraint_cost: Decimal = match row.get_ref_unwrap(5) {
-            duckdb::types::ValueRef::Decimal(v) => v,
-            _ => Decimal::MIN,
-        };
+        let constraint_cost: Decimal = row.get(5)?;
         Ok(Record {
             market,
             hour_beginning,

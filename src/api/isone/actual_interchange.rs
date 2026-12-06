@@ -2,7 +2,7 @@ use std::{fmt, str::FromStr};
 
 use actix_web::{get, web, HttpResponse, Responder};
 
-use duckdb::{types::ValueRef, AccessMode, Config, Connection, Result};
+use duckdb::{AccessMode, Config, Connection, Result};
 use itertools::Itertools;
 use jiff::{civil::Date, tz::TimeZone, Timestamp, ToSpan, Zoned};
 use rust_decimal::Decimal;
@@ -158,10 +158,7 @@ ORDER BY component, ptid, hour_beginning;
             ),
             ptid: row.get(1).unwrap(),
             component: row.get::<usize, String>(2).unwrap().parse().unwrap(),
-            mw: match row.get_ref_unwrap(3) {
-                ValueRef::Decimal(v) => v,
-                _ => Decimal::MIN,
-            },
+            mw: row.get::<_, Decimal>(3)?,
         })
     })?;
     let offers: Vec<Row> = offers_iter.map(|e| e.unwrap()).collect();

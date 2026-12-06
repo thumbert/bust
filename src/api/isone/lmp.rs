@@ -17,7 +17,7 @@ use crate::{
     utils::lib_duckdb::open_with_retry,
     utils::serde_helpers::*,
 };
-use duckdb::{types::ValueRef, AccessMode, Connection, Result};
+use duckdb::{AccessMode, Connection, Result};
 use itertools::Itertools;
 use jiff::{civil::Date, tz::TimeZone, Timestamp, ToSpan, Zoned};
 use rust_decimal::Decimal;
@@ -433,10 +433,7 @@ ORDER BY component, ptid, hour_beginning;
             ),
             ptid: row.get(1).unwrap(),
             component: row.get::<usize, String>(2).unwrap().parse().unwrap(),
-            price: match row.get_ref_unwrap(3) {
-                ValueRef::Decimal(v) => v,
-                _ => Decimal::MIN,
-            },
+            price: row.get(3)?,
         })
     })?;
     let offers: Vec<Row> = offers_iter.map(|e| e.unwrap()).collect();
@@ -586,10 +583,7 @@ ORDER BY ptid, day;
             date: Date::ZERO.checked_add(n.days()).unwrap(),
             ptid: row.get(0).unwrap(),
             bucket,
-            value: match row.get_ref_unwrap(2) {
-                ValueRef::Decimal(v) => v,
-                _ => Decimal::MIN,
-            },
+            value: row.get(2)?,
         })
     })?;
     let prices: Vec<RowD> = prices_iter.map(|e| e.unwrap()).collect();
@@ -695,10 +689,7 @@ ORDER BY ptid, month_beginning;
             month: month(month_tz.start_date().year(), month_tz.start_date().month()),
             ptid: row.get(0).unwrap(),
             bucket,
-            value: match row.get_ref_unwrap(2) {
-                ValueRef::Decimal(v) => v,
-                _ => Decimal::MIN,
-            },
+            value: row.get(2)?,
         })
     })?;
     let prices: Vec<RowM> = prices_iter.map(|e| e.unwrap()).collect();
@@ -801,10 +792,7 @@ ORDER BY t.term, d.ptid;
             term: row.get(0).unwrap(),
             ptid: row.get(1).unwrap(),
             bucket,
-            value: match row.get_ref_unwrap(2) {
-                ValueRef::Decimal(v) => v,
-                _ => Decimal::MIN,
-            },
+            value: row.get(2)?,
         })
     })?;
     let prices: Vec<RowT> = prices_iter.map(|e| e.unwrap()).collect();

@@ -28,6 +28,11 @@ impl TermTz {
         })
     }
 
+    /// Return the time zone of this term
+    pub fn time_zone(&self) -> TimeZone {
+        self.start_date.start().time_zone().clone()
+    }
+
     /// Determining a TermType is a pretty expensive operation.
     pub fn term_type(&self) -> TermType {
         Term::new(self.start().date(), self.end().date())
@@ -54,11 +59,11 @@ impl TermTz {
     /// Return the days in the term
     pub fn days(&self) -> Vec<DateTz> {
         let mut days = Vec::new();
-        let mut current = self.start_date.start().date();
-        let end_date = self.end_date.end().date();
+        let mut current = self.start_date.clone();
+        let end_date = self.end_date.clone();
         while current <= end_date {
-            days.push(current.with_tz(self.start().time_zone()));
-            current = current.saturating_add(1.days());
+            days.push(current.clone());
+            current = current.next();
         }
         days
     }
@@ -73,7 +78,7 @@ impl TermTz {
             months.push(MonthTz::containing(current.start()));
             let next = date(current.start().year(), current.start().month(), 1)
                 .saturating_add(1.months())
-                .with_tz(self.start().time_zone());
+                .to_zoned_date(self.start().time_zone().clone());
             current = MonthTz::containing(next.start());
         }
         months
@@ -114,7 +119,7 @@ impl FromStr for TermTz {
                 tz_str, s
             ));
         }
-        Ok(term.with_tz(&tz.unwrap()))
+        Ok(term.to_zoned_term(tz.unwrap()))
     }
 }
 
@@ -164,7 +169,10 @@ mod tests {
 
     #[test]
     fn test_fmt() {
-        let term = "F25".parse::<Term>().unwrap().with_tz(&ISONE.tz);
+        let term = "F25"
+            .parse::<Term>()
+            .unwrap()
+            .to_zoned_term(ISONE.tz.clone());
         assert_eq!(term.to_string(), "Jan25[America/New_York]");
     }
 
@@ -184,7 +192,27 @@ mod tests {
 
     #[test]
     fn test_hours() {
-        let term = "2025".parse::<Term>().unwrap().with_tz(&ISONE.tz);
+        let term = "2025"
+            .parse::<Term>()
+            .unwrap()
+            .to_zoned_term(ISONE.tz.clone());
         assert_eq!(term.hours().len(), 8760);
+    }
+
+    #[test]
+    fn test_days() {
+        let term = "7Mar26-9Mar26"
+            .parse::<Term>()
+            .unwrap()
+            .in_tz("America/New_York");
+        let days = term.days();
+        assert_eq!(
+            days.iter().map(DateTz::to_date).collect::<Vec<_>>(),
+            vec![
+                jiff::civil::date(2026, 3, 7),
+                jiff::civil::date(2026, 3, 8),
+                jiff::civil::date(2026, 3, 9),
+            ]
+        );
     }
 }

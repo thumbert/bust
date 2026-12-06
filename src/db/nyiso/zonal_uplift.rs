@@ -296,10 +296,7 @@ LIMIT {};",
         let ptid: String = row.get::<usize, String>(1)?;
         let name: String = row.get::<usize, String>(2)?;
         let uplift_category: String = row.get::<usize, String>(3)?;
-        let uplift_payment: Decimal = match row.get_ref_unwrap(4) {
-            duckdb::types::ValueRef::Decimal(v) => v,
-            _ => Decimal::MIN,
-        };
+        let uplift_payment: Decimal = row.get(4)?;
         Ok(Record {
             day,
             ptid,

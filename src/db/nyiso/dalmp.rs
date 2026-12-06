@@ -135,10 +135,7 @@ impl NyisoDalmpArchive {
         // println!("{}", query);
         let mut stmt = conn.prepare(&query).unwrap();
         let res_iter = stmt.query_map([], |row| {
-            let value = match row.get_ref_unwrap(2) {
-                duckdb::types::ValueRef::Decimal(v) => v,
-                _ => Decimal::MIN,
-            };
+            let value: Decimal = row.get(2)?;
             let micro: i64 = row.get(1).unwrap();
             let ts = Timestamp::from_second(micro / 1_000_000).unwrap();
             Ok(Row {

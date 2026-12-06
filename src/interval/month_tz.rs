@@ -1,6 +1,8 @@
-use jiff::{civil::date, ToSpan, Zoned};
+use std::fmt::{self, Formatter};
 
-use crate::interval::{date_tz::DateTz, interval_base::IntervalTzLike};
+use jiff::{ToSpan, Zoned, civil::date, tz::TimeZone};
+
+use crate::interval::{date_tz::DateTz, interval_base::{DateExt, IntervalTzLike}, term_tz::TermTz};
 
 #[derive(PartialEq, Debug, Clone, Hash, Eq, PartialOrd, Ord)]
 pub struct MonthTz(Zoned);
@@ -37,9 +39,49 @@ impl MonthTz {
         DateTz::containing(&self.end().checked_sub(1.day()).unwrap())
     }
 
+    pub fn time_zone(&self) -> &TimeZone {
+        self.0.time_zone()
+    }
+
     pub fn next(&self) -> MonthTz {
         MonthTz(self.start().saturating_add(1.month()))
     }
+
+    pub fn year(&self) -> i16 {
+        self.0.year()
+    }
+
+    pub fn month(&self) -> i8 {
+        self.0.month()
+    }
+
+    pub fn day_count(&self) -> usize {
+        date(self.year(), self.month(), 1).last_of_month().day() as usize
+    }
+
+    pub fn hour_count(&self) -> usize {
+        let span = &self.0.until(&self.next().start()).unwrap();
+        span.get_hours() as usize
+    }
+
+    pub fn days(&self) -> Vec<DateTz> {
+        let mut days = Vec::new();
+        let mut current = self.start_date();
+        let end = self.end_date();
+        while current <= end {
+            days.push(current.clone());
+            current = current.next();
+        }
+        days
+    }
+
+    pub fn to_zoned_term(&self) -> TermTz {
+        TermTz::new(
+            self.start().date().to_zoned_date(self.time_zone().clone()),
+            self.end().date().to_zoned_date(self.time_zone().clone())
+        ).unwrap()
+    }
+
 }
 
 impl IntervalTzLike for MonthTz {
@@ -51,146 +93,37 @@ impl IntervalTzLike for MonthTz {
     }
 }
 
-//     pub fn from_int(yyyymm: u32, tz: Tz) -> Option<MonthTz> {
-//         let year = i32::try_from(yyyymm / 100).unwrap();
-//         let month = yyyymm % 100;
-//         let start = tz.with_ymd_and_hms(year, month, 1, 0, 0, 0);
-//         match start {
-//             LocalResult::Single(start) => Some(MonthTz { start }),
-//             LocalResult::Ambiguous(_, _) => panic!("Wrong inputs!"),
-//             LocalResult::None => None,
-//         }
-//     }
+impl fmt::Display for MonthTz {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.start().strftime("%Y-%m[%:Q]").to_string())
+    }
+}
 
-//     /// Return the hour that contains this datetime.
-//     pub fn containing(dt: DateTime<Tz>) -> MonthTz {
-//         let start = dt
-//             .with_day(1)
-//             .unwrap()
-//             .with_hour(0)
-//             .unwrap()
-//             .with_minute(0)
-//             .unwrap()
-//             .with_second(0)
-//             .unwrap();
-//         MonthTz { start }
-//     }
+#[cfg(test)]
+mod tests {
 
-//     pub fn year(&self) -> i32 {
-//         self.start.year()
-//     }
+    use crate::interval::{month::month, month_tz::*};
 
-//     pub fn month(&self) -> u32 {
-//         self.start.month()
-//     }
+    #[test]
+    fn test_month_ny() {
+        let m = month(2024, 3).in_tz("America/New_York");
+        assert_eq!(m.year(), 2024);
+        assert_eq!(m.month(), 3);
+        assert_eq!(format!("{}", m), "2024-03[America/New_York]");
+        let m2 = m.next();
+        assert_eq!(m2.year(), 2024);
+        assert_eq!(m2.month(), 4);
+        assert_eq!(format!("{}", m2), "2024-04[America/New_York]");
 
-//     pub fn next(&self) -> MonthTz {
-//         MonthTz { start: self.end() }
-//     }
+        assert_eq!(m.day_count(), 31);
+        assert_eq!(m.hour_count(), 743);
+    }
 
-//     pub fn day_count(&self) -> usize {
-//         usize::try_from(
-//             self.next()
-//                 .start
-//                 .signed_duration_since(self.start)
-//                 .num_days(),
-//         )
-//         .unwrap()
-//     }
-
-// pub fn hour_count(&self) -> usize {
-//     usize::try_from(
-//         self.next()
-//             .start
-//             .signed_duration_since(self.start)
-//             .num_hours(),
-//     )
-//     .unwrap()
-// }
-// }
-
-// impl IntervalLike for MonthTz {
-//     fn start(&self) -> DateTime<Tz> {
-//         self.start
-//     }
-
-//     fn end(&self) -> DateTime<Tz> {
-//         let month = self.start.month();
-//         if month < 12 {
-//             self.start.with_month(month + 1).unwrap()
-//         } else {
-//             self.start
-//                 .with_year(self.start.year() + 1)
-//                 .unwrap()
-//                 .with_month(1)
-//                 .unwrap()
-//         }
-//     }
-// }
-
-// impl fmt::Display for MonthTz {
-//     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-//         f.write_str(&self.start.format("%Y-%m").to_string())
-//     }
-// }
-
-// #[cfg(test)]
-// mod tests {
-//     use crate::interval::{interval::IntervalLike, month_tz::MonthTz};
-//     use chrono::{Datelike, Duration, TimeZone, Timelike};
-//     use chrono_tz::{America::New_York, Tz};
-
-//     #[test]
-//     fn test_month_utc() {
-//         let dt = Tz::UTC.with_ymd_and_hms(2022, 4, 15, 3, 15, 20).unwrap();
-//         let month = MonthTz::containing(dt);
-//         assert_eq!(month.start.hour(), 0);
-//         assert_eq!(month.start.day(), 1);
-//         assert_eq!(month.start.month(), 4);
-//         // println!("{:?}", month.next());
-//         assert_eq!(
-//             month.next(),
-//             MonthTz {
-//                 start: Tz::UTC.with_ymd_and_hms(2022, 5, 1, 0, 0, 0).unwrap()
-//             }
-//         );
-//         assert!(month.contains(dt));
-//         assert!(!month.contains(dt + Duration::days(31)));
-//         // assert_eq!(format!("{}", month), "2022-04Z");
-//     }
-
-//     #[test]
-//     fn test_month_ny() {
-//         let month = MonthTz::new(2024, 3, New_York).unwrap();
-//         assert_eq!(month.year(), 2024);
-//         assert_eq!(month.month(), 3);
-//         assert_eq!(format!("{}", month), "2024-03");
-//         let month = month.next();
-//         assert_eq!(format!("{}", month), "2024-04");
-//         assert_eq!(month.timezone(), New_York);
-//         assert_eq!(MonthTz::from_int(202404, New_York).unwrap(), month);
-//     }
-
-//     #[test]
-//     fn test_month_eq() {
-//         let m1 = MonthTz::new(2024, 3, New_York).unwrap();
-//         let m2 = MonthTz::new(2024, 4, New_York).unwrap();
-//         let m3 = MonthTz::new(2024, 3, Tz::UTC).unwrap();
-//         let m4 = m1.clone();
-//         assert!(m1 != m2);
-//         assert!(m1 != m3);
-//         assert_eq!(m1, m4);
-//     }
-
-//     #[test]
-//     fn test_count() {
-//         let m = MonthTz::new(2024, 1, New_York).unwrap();
-//         assert_eq!(m.hour_count(), 744);
-//         let m = MonthTz::new(2024, 2, New_York).unwrap();
-//         assert_eq!(m.hour_count(), 696);
-//         let m = MonthTz::new(2024, 3, New_York).unwrap();
-//         assert_eq!(m.hour_count(), 743); // DST
-//         let m = MonthTz::new(2024, 11, New_York).unwrap();
-//         assert_eq!(m.hour_count(), 721); // DST
-//     }
-// }
+    #[test]
+    fn test_day_count() {
+        assert_eq!(month_tz(2023, 2, "America/New_York").day_count(), 28);
+        assert_eq!(month_tz(2024, 2, "America/New_York").day_count(), 29);
+        assert_eq!(month_tz(2024, 11, "America/New_York").day_count(), 30);
+        assert_eq!(month_tz(2026, 11, "America/New_York").hour_count(), 721);
+    }
+}

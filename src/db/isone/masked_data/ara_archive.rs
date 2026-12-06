@@ -706,10 +706,7 @@ LIMIT {};",
         };
         let bid_type = BidType::from_str(&_n7).unwrap();
         let segment: u8 = row.get::<usize, u8>(8)?;
-        let price: Decimal = match row.get_ref_unwrap(9) {
-            duckdb::types::ValueRef::Decimal(v) => v,
-            _ => Decimal::MIN,
-        };
+        let price: Decimal = row.get(9)?;
         Ok(Record {
             capacity_period,
             auction_type,

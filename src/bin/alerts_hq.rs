@@ -2,7 +2,7 @@ use std::{env, error::Error, path::Path};
 
 use bust::{db::prod_db::ProdDb, utils::send_email::*};
 use clap::Parser;
-use duckdb::{types::ValueRef, Connection};
+use duckdb::Connection;
 use log::info;
 use rust_decimal::Decimal;
 use rust_decimal_macros::dec;
@@ -18,10 +18,7 @@ WHERE zoned >= CURRENT_TIMESTAMP::TIMESTAMPTZ - INTERVAL '1 days';
     "#;
     let mut stmt = conn.prepare(query).unwrap();
     let mw_iter = stmt.query_map([], |row| {
-        let mw = match row.get_ref_unwrap(0) {
-            ValueRef::Decimal(v) => v,
-            _ => Decimal::MIN,
-        };
+        let mw: Decimal = row.get(0)?;
         Ok(mw)
     })?;
     let binding = mw_iter.map(|e| e.unwrap()).collect::<Vec<Decimal>>();

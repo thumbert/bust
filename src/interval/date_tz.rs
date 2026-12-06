@@ -7,8 +7,12 @@ use jiff::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::interval::interval_base::{DateExt, IntervalTzLike};
+use crate::interval::{
+    hour_tz::HourTz,
+    interval_base::{DateExt, IntervalTzLike},
+};
 
+/// A date with an associated time zone.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct DateTz(Zoned);
 
@@ -35,12 +39,27 @@ impl DateTz {
         self.0.day()
     }
 
+    pub fn time_zone(&self) -> &TimeZone {
+        self.0.time_zone()
+    }
+
     pub fn next(&self) -> DateTz {
         DateTz(self.0.saturating_add(1.day()))
     }
 
     pub fn previous(&self) -> DateTz {
         DateTz(self.0.saturating_sub(1.day()))
+    }
+
+    pub fn hours(&self) -> Vec<HourTz> {
+        let mut res = Vec::new();
+        let mut start = self.0.start_of_day().unwrap();
+        let end = self.0.end_of_day().unwrap();
+        while start < end {
+            res.push(HourTz::containing(&start));
+            start = start.saturating_add(1.hour());
+        }
+        res
     }
 
     pub fn to_date(&self) -> Date {
@@ -93,7 +112,7 @@ impl FromStr for DateTz {
                 tz_str, s
             ));
         }
-        Ok(date.with_tz(&tz.unwrap()))
+        Ok(date.to_zoned_date(tz.unwrap()))
     }
 }
 
@@ -106,8 +125,21 @@ mod tests {
     #[test]
     fn test_date() {
         let tz = TimeZone::get("America/New_York").unwrap();
-        let dt = date(2022, 1, 1).with_tz(&tz);
-        assert_eq!(dt.next(), date(2022, 1, 2).with_tz(&tz));
-        assert_eq!(dt.previous(), date(2021, 12, 31).with_tz(&tz));
+        let dt = date(2022, 1, 1).to_zoned_date(tz.clone());
+        assert_eq!(dt.next(), date(2022, 1, 2).to_zoned_date(tz.clone()));
+        assert_eq!(dt.previous(), date(2021, 12, 31).to_zoned_date(tz.clone()));
+    }
+
+    #[test]
+    fn test_hour_count() {
+        let tz = TimeZone::get("America/New_York").unwrap();
+        let dt = date(2026, 11, 15).to_zoned_date(tz.clone());
+        assert_eq!(dt.hours().len(), 24);
+
+        let dt = date(2026, 3, 8).to_zoned_date(tz.clone());
+        assert_eq!(dt.hours().len(), 23);
+
+        let dt = date(2026, 11, 1).to_zoned_date(tz.clone());
+        assert_eq!(dt.hours().len(), 25);
     }
 }

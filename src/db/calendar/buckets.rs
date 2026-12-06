@@ -34,7 +34,7 @@ struct Row {
 /// Generate a CSV file with the bucket mask for each hour of the given term.
 ///
 pub fn generate_csv(term: Term, file_path: &str) -> Result<(), Box<dyn std::error::Error>> {
-    let term_tz = term.with_tz(&ISONE.tz);
+    let term_tz = term.to_zoned_term(ISONE.tz.clone());
 
     let rows = term_tz.hours().into_iter().map(|h| {
         let hour_beginning = h.start();
@@ -123,7 +123,7 @@ COMMIT;
 
 /// Make a file with the count of hours by month
 pub fn count_hour_by_month(term: Term, file_path: &str) -> Result<(), Box<dyn std::error::Error>> {
-    let term_tz = term.with_tz(&ISONE.tz);
+    let term_tz = term.in_tz("America/New_York");
     let mut counts: Vec<(String, Bucket, i32)> = Vec::new();
     for bucket in [
         Bucket::Atc,

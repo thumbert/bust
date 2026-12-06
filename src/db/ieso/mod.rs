@@ -3,4 +3,7 @@ pub mod da_lmp_nodes;
 pub mod da_lmp_zones;
 pub mod generation_output_by_fuel;
 pub mod node_table;
+pub mod rt_lmp_area;
+pub mod rt_lmp_nodes;
+pub mod rt_lmp_zones;
 pub mod vgforecast_summary;

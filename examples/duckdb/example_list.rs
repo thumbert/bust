@@ -1,4 +1,7 @@
-use duckdb::{types::Value, Connection, Result};
+use duckdb::{
+    types::{FromSql, Value},
+    Connection, Result,
+};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -39,11 +42,8 @@ INSERT INTO test VALUES ([2.0, 2.718, 4.35], [200.2, 210.51, 220.75]);
         let prices = match price {
             Value::List(values) => values
                 .iter()
-                .map(|e| match e {
-                    Value::Decimal(v) => v.to_owned(),
-                    _ => panic!("Expected a decimal"),
-                })
-                .collect::<Vec<Decimal>>(),
+                .map(|e| Decimal::column_result(e.into()))
+                .collect::<duckdb::types::FromSqlResult<Vec<_>>>()?,
             _ => panic!("Expected a list of decimals"),
         };
         Ok(Row { mws, prices })

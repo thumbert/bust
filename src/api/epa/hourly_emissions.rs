@@ -192,9 +192,9 @@ ORDER BY "facility_name", "unit_id", "date", "hour";
                 },
                 "operating_time" | "steam_load" | "so2_mass" | "so2_rate" | "co2_mass"
                 | "co2_rate" | "nox_mass" | "nox_rate" | "heat_input" => {
-                    match row.get_ref_unwrap(i) {
-                        ValueRef::Decimal(v) => json!(v.to_f64().unwrap()),
-                        _ => json!(Value::Null),
+                    match row.get::<_, Option<rust_decimal::Decimal>>(i)? {
+                        Some(value) => json!(value.to_f64().unwrap()),
+                        None => json!(Value::Null),
                     }
                 }
                 "so2_mass_measure_indicator"

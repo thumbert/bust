@@ -483,22 +483,10 @@ FROM lmp WHERE 1=1"#,
             Timestamp::from_microsecond(_micros1).unwrap(),
             TimeZone::get("America/Los_Angeles").unwrap(),
         );
-        let lmp: Decimal = match row.get_ref_unwrap(2) {
-            duckdb::types::ValueRef::Decimal(v) => v,
-            _ => Decimal::MIN,
-        };
-        let mcc: Decimal = match row.get_ref_unwrap(3) {
-            duckdb::types::ValueRef::Decimal(v) => v,
-            _ => Decimal::MIN,
-        };
-        let mcl: Decimal = match row.get_ref_unwrap(4) {
-            duckdb::types::ValueRef::Decimal(v) => v,
-            _ => Decimal::MIN,
-        };
-        let mghg: Option<Decimal> = match row.get_ref_unwrap(5) {
-            duckdb::types::ValueRef::Decimal(v) => Some(v),
-            _ => None,
-        };
+        let lmp: Decimal = row.get(2)?;
+        let mcc: Decimal = row.get(3)?;
+        let mcl: Decimal = row.get(4)?;
+        let mghg: Option<Decimal> = row.get(5)?;
         Ok(Record {
             node_id,
             hour_beginning,

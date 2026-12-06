@@ -1,4 +1,4 @@
-use duckdb::{types::ValueRef, Connection, Result};
+use duckdb::{Connection, Result};
 use rust_decimal::Decimal;
 use rust_decimal_macros::dec;
 use serde::{Deserialize, Serialize};
@@ -20,24 +20,18 @@ fn main() -> Result<()> {
         r#"
 CREATE TABLE test (
     name VARCHAR NOT NULL,
-    price DECIMAL(9,4),
+    price DECIMAL(9,4) NOT NULL,
     mw DECIMAL(9,4)
 );
 INSERT INTO test VALUES ('meat', 3.99, 1.23);
-INSERT INTO test VALUES ('hate', NULL, NULL);
+INSERT INTO test VALUES ('hate', 2.50, NULL);
 INSERT INTO test VALUES ('pen', '0.49', '0.05');
     "#,
     )?;
     let mut stmt = conn.prepare("SELECT name, price, mw FROM test")?;
     let item_iter = stmt.query_map([], |row| {
-        let price = match row.get_ref_unwrap(1) {
-            ValueRef::Decimal(v) => v,
-            _ => Decimal::MIN,
-        };
-        let mw = match row.get_ref_unwrap(2) {
-            ValueRef::Decimal(v) => Some(v),
-            _ => None,
-        };
+        let price: Decimal = row.get(1)?;
+        let mw: Option<Decimal> = row.get(2)?;
         Ok(Item {
             name: row.get(0)?,
             price,

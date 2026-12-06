@@ -4,6 +4,10 @@ TODO:
 - Experiment connecting Dart to Rust via FFI 
 - Fix ISONE TTC api, don't like it.  Make it work for NECEC too. 
 
+## 2026-12-06 (0.4.0)
+- Support DuckDB 2.0.1, with feature rust_decimal
+- Improvements to month_tz, term_tz, etc. 
+
 ## 2026-11-15
 - Small change to the buckets.ts.  The name is now a &'static str.
 

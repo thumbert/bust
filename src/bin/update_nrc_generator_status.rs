@@ -10,7 +10,6 @@ use duckdb::Connection;
 use jiff::Zoned;
 use log::{error, info};
 use serde::{Deserialize, Serialize};
-use tabled::{builder::Builder, settings::Style};
 
 #[derive(Serialize, Deserialize, Debug)]
 struct EmailGroup {
@@ -25,31 +24,6 @@ struct Args {
     /// Environment name, e.g., test, prod
     #[arg(short, long, default_value = "prod")]
     env: String,
-}
-
-/// Make an ASCII table from the data
-fn ascii_table(data: Vec<DailyChangeResult>) -> tabled::Table {
-    let mut builder = Builder::new();
-    builder.push_record(vec![
-        "Report Date",
-        "Unit",
-        "Current Rating",
-        "Previous Rating",
-        "Change",
-    ]);
-    for change in data {
-        builder.push_record(vec![
-            change.report_date.to_string(),
-            change.unit_name.clone(),
-            change.rating.to_string(),
-            change.previous_rating.to_string(),
-            change.change.to_string(),
-        ]);
-    }
-    let mut table = builder.build();
-    table.with(Style::empty());
-    // table.with(Style::sharp());
-    table
 }
 
 /// Make an HTML table from the data
@@ -170,10 +144,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
                     "NRC generator status change for group: {}",
                     email.group_name
                 ),
-                format!(
-                    "Changes to generator status:\n{}",
-                    ascii_table(filtered_data.clone())
-                ),
+                "".to_string(),
                 Some(html),
             )
             .await?;

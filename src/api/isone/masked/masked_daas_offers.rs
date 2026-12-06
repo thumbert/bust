@@ -1,6 +1,6 @@
 use actix_web::{get, web, HttpResponse, Responder};
 
-use duckdb::{types::ValueRef, AccessMode, Config, Connection, Result};
+use duckdb::{AccessMode, Config, Connection, Result};
 use itertools::Itertools;
 use jiff::{civil::Date, tz::TimeZone, Timestamp, ToSpan, Zoned};
 use rust_decimal::Decimal;
@@ -127,26 +127,11 @@ ORDER BY hour_beginning;
             ),
             masked_participant_id: row.get(1).unwrap(),
             masked_asset_id: row.get(2).unwrap(),
-            offer_mw: match row.get_ref_unwrap(3) {
-                ValueRef::Decimal(v) => v,
-                _ => Decimal::MIN,
-            },
-            tmnsr_offer_price: match row.get_ref_unwrap(4) {
-                ValueRef::Decimal(v) => v,
-                _ => Decimal::MIN,
-            },
-            tmsr_offer_price: match row.get_ref_unwrap(5) {
-                ValueRef::Decimal(v) => v,
-                _ => Decimal::MIN,
-            },
-            tmor_offer_price: match row.get_ref_unwrap(6) {
-                ValueRef::Decimal(v) => v,
-                _ => Decimal::MIN,
-            },
-            eir_offer_price: match row.get_ref_unwrap(7) {
-                ValueRef::Decimal(v) => v,
-                _ => Decimal::MIN,
-            },
+            offer_mw: row.get(3)?,
+            tmnsr_offer_price: row.get(4)?,
+            tmsr_offer_price: row.get(5)?,
+            tmor_offer_price: row.get(6)?,
+            eir_offer_price: row.get(7)?,
         })
     })?;
     let offers: Vec<DaasOffer> = offers_iter.map(|e| e.unwrap()).collect();

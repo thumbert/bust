@@ -226,10 +226,7 @@ LIMIT {};",
         );
         let constraint_name: String = row.get::<usize, String>(1)?;
         let contingency_name: String = row.get::<usize, String>(2)?;
-        let marginal_value: Decimal = match row.get_ref_unwrap(3) {
-            duckdb::types::ValueRef::Decimal(v) => v,
-            _ => Decimal::MIN,
-        };
+        let marginal_value: Decimal = row.get(3)?;
         Ok(Record {
             hour_beginning,
             constraint_name,

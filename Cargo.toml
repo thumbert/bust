@@ -1,53 +1,52 @@
 [package]
 name = "bust"
-version = "0.3.4"
+version = "0.4.0"
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-actix-cors = "0.7.0"
-actix-web = "4.12.1"
-build_html = "2.7.0"
+actix-cors = "0.7.2"
+actix-web = "4.20.0"
+build_html = "2.8.0"
 cargo-watch = "8.5.2"
 clap = { version = "4.5.56", features = ["derive"] }
 convert_case = "0.11.0"
 csv = "1.4.0"
 dotenvy = "0.15.7"
-duckdb = { version = "=1.10503.1", features = ["r2d2", "json"] }
+duckdb = { version = "=1.20001.0", features = ["r2d2", "json", "rust_decimal"] }
 env_logger = "0.11.10"
 flate2 = "1.1.8"
 futures = "0.3.28"
-itertools = "0.14.0"
+itertools = "0.15.0"
 jiff = {version="0.2.18", features = ["serde"]}
 # json5 = "0.4.1"
-lazy_static = "1.4.0"
-log = "0.4.29"
-mongodb = "3.3.0"
+lazy_static = "1.5.1"
+log = "0.4.35"
 num-format = "0.4.4"
 once_cell = "1.21.3"
 pest = "2.8.5"
 pest_derive = "2.8.5"
 plotly = "0.12.1"
-quick-xml = { version = "0.39.0", features = ["serialize"] }
+quick-xml = { version = "0.42.0", features = ["serialize"] }
 r2d2 = "0.8.10"
 # r2d2-duckdb = "0.1.0"
-rayon = "1.7.0"
-regex = "1.12.2"
-reqwest = {version="0.13.1", features = ["cookies", "json", "blocking", "stream"]}
+rayon = "1.12.0"
+regex = "1.13.1"
+reqwest = {version="0.13.5", features = ["cookies", "json", "blocking", "stream"]}
 reqwest_cookie_store = "0.10.0"
-rust_decimal = {version="1.40.0", features = ["serde-with-float", "serde"]}
+rust_decimal = {version="1.43.0", features = ["serde-with-float", "serde"]}
 rust_decimal_macros = "1.40.0"
 scraper = "0.25.0"
-serde = {version="1.0.228", features = ["derive"]}
-serde_json = "1.0.149"
-tabled = "0.20.0"
+serde = {version="1.0.229", features = ["derive"]}
+serde_json = "1.0.154"
+# tabled = "0.20.0"
 # time = "0.3.44"
 thiserror = "1.0.64"
-tokio = {version = "1.49.0", features = ["full"]}
-tokio-util = "0.7.18"
-zip = "7.2.0"
-glob = "0.3.3"
+tokio = {version = "1.54.1", features = ["full"]}
+tokio-util = "0.7.20"
+zip = "9.6.1"
+glob = "0.3.4"
 url = "2.5.8"
 
 [dev-dependencies]
@@ -96,10 +95,6 @@ path = "examples/duckdb/example_list.rs"
 [[example]]
 name = "example_read_json"
 path = "examples/duckdb/example_read_json.rs"
-
-[[example]]
-name = "inheritance"
-path = "examples/learn/inheritance.rs"
 
 [[example]]
 name = "string_speed"
