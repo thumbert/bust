@@ -1,5 +1,5 @@
 use flate2::read::GzDecoder;
-use jiff::{civil::*, Timestamp, Zoned};
+use jiff::{civil::*, Timestamp, ZonedDateTime};
 use log::{error, info};
 use rust_decimal::Decimal;
 use serde_json::Value;
@@ -14,9 +14,9 @@ use crate::interval::month::Month;
 
 #[derive(Debug, PartialEq)]
 pub struct Row {
-    hour_beginning: Zoned,
+    hour_beginning: ZonedDateTime,
     strike_price: Decimal,
-    strike_price_zoned: Zoned,
+    strike_price_zoned: ZonedDateTime,
     spc_load_forecast_mw: Decimal,
     percentile_10_rt_hub_lmp: Decimal,
     percentile_25_rt_hub_lmp: Decimal,
@@ -61,8 +61,8 @@ impl DaasStrikePricesArchive {
 
     /// Look for missing days
     pub fn download_missing_days(&self, month: Month) -> Result<(), Box<dyn Error>> {
-        let mut last = Zoned::now().date();
-        if Zoned::now().hour() > 13 {
+        let mut last = ZonedDateTime::now().date();
+        if ZonedDateTime::now().hour() > 13 {
             last = last.tomorrow()?;
         }
         for day in month.days() {
@@ -172,7 +172,7 @@ WHERE NOT EXISTS (
                         Value::String(s) => s.parse()?,
                         _ => panic!("local_day field is no longer a string"),
                     };
-                    let strike_price_zoned: Zoned = match v["strike_price_timestamp"].clone() {
+                    let strike_price_zoned: ZonedDateTime = match v["strike_price_timestamp"].clone() {
                         Value::String(s) => s.parse::<Timestamp>()?.in_tz("America/New_York")?,
                         _ => panic!("strike_price_timestamp field is no longer a string"),
                     };

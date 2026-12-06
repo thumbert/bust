@@ -2,7 +2,7 @@ use std::{error::Error, path::Path};
 
 use bust::{db::prod_db::ProdDb, interval::month::month};
 use clap::Parser;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use log::info;
 
 #[derive(Parser, Debug)]
@@ -24,7 +24,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     let archive = ProdDb::caiso_public_bids();
 
-    let today = Zoned::now().date();
+    let today = ZonedDateTime::now().date();
     let current_month = month(today.year(), today.month());
     let month = current_month.add(-3).unwrap();
     info!("Working on month {}", month);

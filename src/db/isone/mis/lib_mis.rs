@@ -12,7 +12,7 @@ use duckdb::Connection;
 use flate2::read::GzDecoder;
 use jiff::{
     civil::{Date, Time},
-    Timestamp, ToSpan, Zoned,
+    Timestamp, ToSpan, ZonedDateTime,
 };
 
 use crate::interval::month::{month, Month};
@@ -22,7 +22,7 @@ pub trait MisArchive: Send + Sync {
 
     /// Which months to archive.  Default implementation.
     fn get_months(&self) -> Vec<Month> {
-        let today = Zoned::now().date();
+        let today = ZonedDateTime::now().date();
         let current = month(today.year(), today.month());
         vec![
             current,
@@ -261,7 +261,7 @@ pub fn extract_tab(n: isize, lines: &Vec<String>) -> Result<MisTab, Box<dyn Erro
 ///   in the fall.
 ///
 /// Returned zoned is an **hour beginning** in America/New_York
-pub fn parse_hour_ending(date: &Date, hour: &str) -> Zoned {
+pub fn parse_hour_ending(date: &Date, hour: &str) -> ZonedDateTime {
     let h: i8 = if hour.len() == 1 {
         hour[0..1].parse().unwrap()
     } else {
@@ -291,7 +291,7 @@ pub fn parse_hour_ending(date: &Date, hour: &str) -> Zoned {
 /// for example 01:35:00X.  
 ///
 /// Returned zoned is in America/New_York timezone.
-pub fn parse_zoned(date: &Date, hhmmss: &str) -> Zoned {
+pub fn parse_zoned(date: &Date, hhmmss: &str) -> ZonedDateTime {
     let is_repeated = hhmmss.ends_with('X');
     let time = hhmmss.trim_end_matches('X');
     let mut iter = time.split(':');
@@ -361,13 +361,13 @@ mod tests {
 
     use flate2::{write::GzEncoder, Compression};
     use itertools::Itertools;
-    use jiff::{civil::Date, Timestamp, Zoned};
+    use jiff::{civil::Date, Timestamp, ZonedDateTime};
 
     use crate::db::isone::mis::lib_mis::*;
 
     #[derive(Debug)]
     struct Row {
-        hour_beginning: Zoned,
+        hour_beginning: ZonedDateTime,
         version: Timestamp,
         ptid: usize,
         value: f64,
@@ -484,9 +484,9 @@ mod tests {
             ("2015-11-01", "03"),
             ("2015-11-01", "04"),
         ];
-        let he: Vec<Zoned> = xs
+        let he: Vec<ZonedDateTime> = xs
             .iter()
-            .map(|e| -> Zoned {
+            .map(|e| -> ZonedDateTime {
                 let date: Date = e.0.parse().unwrap();
                 parse_hour_ending(&date, e.1)
             })
@@ -523,9 +523,9 @@ mod tests {
             ("2026-03-08", "04"),
             ("2026-03-08", "05"),
         ];
-        let he: Vec<Zoned> = xs
+        let he: Vec<ZonedDateTime> = xs
             .iter()
-            .map(|e| -> Zoned {
+            .map(|e| -> ZonedDateTime {
                 let date: Date = e.0.parse().unwrap();
                 parse_hour_ending(&date, e.1)
             })

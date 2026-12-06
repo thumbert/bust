@@ -3,7 +3,7 @@ use duckdb::AccessMode;
 use serde::Deserialize;
 use std::time::Duration;
 
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 
 use crate::db::isone::ttc_archive::*;
 use crate::utils::lib_duckdb::open_with_retry;
@@ -44,9 +44,9 @@ pub async fn get_data_api(
 
 #[derive(Debug, Deserialize)]
 struct ApiQuery {
-    pub hour_beginning: Option<Zoned>,
-    pub hour_beginning_gte: Option<Zoned>,
-    pub hour_beginning_lt: Option<Zoned>,
+    pub hour_beginning: Option<ZonedDateTime>,
+    pub hour_beginning_gte: Option<ZonedDateTime>,
+    pub hour_beginning_lt: Option<ZonedDateTime>,
     pub interface_name: Option<String>,
     pub interface_name_like: Option<String>,
     pub interface_name_in: Option<String>,

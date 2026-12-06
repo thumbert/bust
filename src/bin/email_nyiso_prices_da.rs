@@ -6,7 +6,7 @@ use bust::{
     utils::send_email::*,
 };
 use clap::Parser;
-use jiff::{civil::Date, Zoned};
+use jiff::{civil::Date, ZonedDateTime};
 use log::info;
 use rust_decimal::prelude::ToPrimitive;
 
@@ -43,7 +43,7 @@ fn get_ptids() -> HashMap<String, i32> {
     ptids
 }
 
-fn calc_1x16(ts: &[(Zoned, f64)]) -> f64 {
+fn calc_1x16(ts: &[(ZonedDateTime, f64)]) -> f64 {
     let data = ts
         .iter()
         .filter(|(ts, _)| ts.hour() >= 7 && ts.hour() < 23)
@@ -53,7 +53,7 @@ fn calc_1x16(ts: &[(Zoned, f64)]) -> f64 {
     sum / data.len() as f64
 }
 
-fn calc_1x8(ts: &[(Zoned, f64)]) -> f64 {
+fn calc_1x8(ts: &[(ZonedDateTime, f64)]) -> f64 {
     let data = ts
         .iter()
         .filter(|(ts, _)| ts.hour() < 7 || ts.hour() == 23)
@@ -63,7 +63,7 @@ fn calc_1x8(ts: &[(Zoned, f64)]) -> f64 {
     sum / data.len() as f64
 }
 
-fn calc_1x24(ts: &[(Zoned, f64)]) -> f64 {
+fn calc_1x24(ts: &[(ZonedDateTime, f64)]) -> f64 {
     let data = ts.iter().map(|(_, v)| v.to_owned()).collect::<Vec<f64>>();
     let sum: f64 = data.iter().sum();
     sum / data.len() as f64
@@ -75,7 +75,7 @@ fn calc_cells_simple(rows: &[Row], location_name: &str, ptids: &HashMap<String, 
         .iter()
         .filter(|row| row.ptid == ptid)
         .map(|row| (row.hour_beginning.clone(), row.value.to_f64().unwrap()))
-        .collect::<Vec<(Zoned, f64)>>();
+        .collect::<Vec<(ZonedDateTime, f64)>>();
 
     let mut cells: Vec<Cell> = vec![
         Cell {
@@ -304,7 +304,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     dotenvy::from_path(Path::new(format!(".env/{}.env", args.env).as_str())).unwrap();
 
-    let asof = Zoned::now().date().tomorrow()?;
+    let asof = ZonedDateTime::now().date().tomorrow()?;
     info!("Sending NYISO DALMP report for asof date: {}", asof);
     let html = make_report(asof)?;
 

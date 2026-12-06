@@ -3,7 +3,7 @@ use duckdb::AccessMode;
 use serde::Deserialize;
 use std::time::Duration;
 
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use rust_decimal::Decimal;
 
 use crate::db::nyiso::binding_constraints::*;
@@ -47,9 +47,9 @@ pub async fn get_data_api(
 struct ApiQuery {
     pub market: Option<Market>,
     pub market_in: Option<String>,
-    pub hour_beginning: Option<Zoned>,
-    pub hour_beginning_gte: Option<Zoned>,
-    pub hour_beginning_lt: Option<Zoned>,
+    pub hour_beginning: Option<ZonedDateTime>,
+    pub hour_beginning_gte: Option<ZonedDateTime>,
+    pub hour_beginning_lt: Option<ZonedDateTime>,
     pub limiting_facility: Option<String>,
     pub limiting_facility_like: Option<String>,
     pub limiting_facility_in: Option<String>,

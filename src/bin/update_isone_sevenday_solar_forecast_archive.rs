@@ -2,7 +2,7 @@ use std::error::Error;
 
 use bust::{db::prod_db::ProdDb, interval::month::Month};
 use duckdb::{params, Connection};
-use jiff::{civil::Date, ToSpan, Zoned};
+use jiff::{civil::Date, ToSpan, ZonedDateTime};
 use log::{error, info};
 
 /// Insert today's report into the DB
@@ -45,7 +45,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let archive = ProdDb::isone_sevenday_solar_forecast();
 
     // the report for next day gets published at 9:45AM every day
-    let now = Zoned::now();
+    let now = ZonedDateTime::now();
     if i32::from(now.hour()) * 60 + i32::from(now.minute()) > 585 {
         let today = now.date();
         archive.download_days(vec![today])?;

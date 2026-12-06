@@ -3,7 +3,7 @@
 
 use futures::StreamExt;
 use jiff::civil::Date;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use log::{error, info};
 use reqwest::get;
 use std::error::Error;
@@ -242,8 +242,8 @@ ORDER BY node_id, hour_beginning;
 
     /// Look for missing days
     pub async fn download_missing_days(&self, month: Month) -> Result<(), Box<dyn Error>> {
-        let mut last = Zoned::now().date();
-        if Zoned::now().hour() > 18 {
+        let mut last = ZonedDateTime::now().date();
+        if ZonedDateTime::now().hour() > 18 {
             last = last.tomorrow()?;
         }
         for day in month.days() {

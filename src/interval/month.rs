@@ -137,7 +137,7 @@ impl Month {
     }
 
     pub fn to_zoned_month(&self, tz: TimeZone) -> MonthTz {
-        MonthTz::containing(self.start().to_zoned(tz).unwrap())
+        MonthTz::containing(self.start().to_zoned_datetime(tz).unwrap())
     }
 
     pub fn to_zoned_term(&self, tz: TimeZone) -> TermTz {

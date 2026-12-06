@@ -1,7 +1,7 @@
 use csv::StringRecord;
 use itertools::Itertools;
 use jiff::civil::*;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use regex::Regex;
 use std::error::Error;
 use std::fs::File;
@@ -16,7 +16,7 @@ use super::mis::lib_mis::parse_hour_ending;
 #[derive(Debug)]
 pub struct Row {
     pub report_date: Date,
-    pub forecast_hour_beginning: Zoned,
+    pub forecast_hour_beginning: ZonedDateTime,
     pub forecast_generation: usize,
 }
 
@@ -183,7 +183,7 @@ mod tests {
             .find_or_first(|&x| {
                 x.forecast_hour_beginning
                     == "2024-08-01 11:00[America/New_York]"
-                        .parse::<Zoned>()
+                        .parse::<ZonedDateTime>()
                         .unwrap()
             })
             .unwrap();
@@ -203,7 +203,7 @@ mod tests {
             .find_or_first(|&x| {
                 x.forecast_hour_beginning
                     == "2024-11-03 11:00[America/New_York]"
-                        .parse::<Zoned>()
+                        .parse::<ZonedDateTime>()
                         .unwrap()
             })
             .unwrap();

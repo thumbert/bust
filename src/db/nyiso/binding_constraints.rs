@@ -12,7 +12,7 @@ use url::form_urlencoded;
 
 use convert_case::{Case, Casing};
 use jiff::Timestamp;
-use jiff::{tz::TimeZone, Zoned};
+use jiff::{tz::TimeZone, ZonedDateTime};
 use log::{error, info};
 use rust_decimal::Decimal;
 use std::fs::{self, File};
@@ -207,7 +207,7 @@ pub struct Record {
         serialize_with = "serialize_zoned_as_offset",
         deserialize_with = "deserialize_zoned_assume_ny"
     )]
-    pub hour_beginning: Zoned,
+    pub hour_beginning: ZonedDateTime,
     pub limiting_facility: String,
     pub facility_ptid: i64,
     pub contingency: String,
@@ -454,7 +454,7 @@ LIMIT {};",
         };
         let market = Market::from_str(&_n0).unwrap();
         let _micros1: i64 = row.get::<usize, i64>(1)?;
-        let hour_beginning = Zoned::new(
+        let hour_beginning = ZonedDateTime::new(
             Timestamp::from_microsecond(_micros1).unwrap(),
             TimeZone::get("America/New_York").unwrap(),
         );
@@ -479,9 +479,9 @@ LIMIT {};",
 pub struct QueryFilter {
     pub market: Option<Market>,
     pub market_in: Option<Vec<Market>>,
-    pub hour_beginning: Option<Zoned>,
-    pub hour_beginning_gte: Option<Zoned>,
-    pub hour_beginning_lt: Option<Zoned>,
+    pub hour_beginning: Option<ZonedDateTime>,
+    pub hour_beginning_gte: Option<ZonedDateTime>,
+    pub hour_beginning_lt: Option<ZonedDateTime>,
     pub limiting_facility: Option<String>,
     pub limiting_facility_like: Option<String>,
     pub limiting_facility_in: Option<Vec<String>>,
@@ -615,17 +615,17 @@ impl QueryFilterBuilder {
         self
     }
 
-    pub fn hour_beginning(mut self, value: Zoned) -> Self {
+    pub fn hour_beginning(mut self, value: ZonedDateTime) -> Self {
         self.inner.hour_beginning = Some(value);
         self
     }
 
-    pub fn hour_beginning_gte(mut self, value: Zoned) -> Self {
+    pub fn hour_beginning_gte(mut self, value: ZonedDateTime) -> Self {
         self.inner.hour_beginning_gte = Some(value);
         self
     }
 
-    pub fn hour_beginning_lt(mut self, value: Zoned) -> Self {
+    pub fn hour_beginning_lt(mut self, value: ZonedDateTime) -> Self {
         self.inner.hour_beginning_lt = Some(value);
         self
     }

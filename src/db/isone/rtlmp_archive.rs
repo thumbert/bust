@@ -1,5 +1,5 @@
 use jiff::civil::Date;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use log::{error, info};
 use rust_decimal::Decimal;
 use std::error::Error;
@@ -11,7 +11,7 @@ use crate::interval::month::Month;
 
 #[derive(Debug, PartialEq)]
 pub struct Row {
-    hour_beginning: Zoned,
+    hour_beginning: ZonedDateTime,
     ptid: u32,
     lmp: Decimal,
     mcc: Decimal,
@@ -121,7 +121,7 @@ ORDER BY hour_beginning, ptid;
 
     /// Look for missing days
     pub fn download_missing_days(&self, month: Month) -> Result<(), Box<dyn Error>> {
-        let last = Zoned::now().date();
+        let last = ZonedDateTime::now().date();
         for day in month.days() {
             if day >= last {
                 continue;

@@ -19,7 +19,7 @@ use crate::{
 };
 use duckdb::{AccessMode, Connection, Result};
 use itertools::Itertools;
-use jiff::{civil::Date, tz::TimeZone, Timestamp, ToSpan, Zoned};
+use jiff::{civil::Date, tz::TimeZone, Timestamp, ToSpan, ZonedDateTime};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 
@@ -366,7 +366,7 @@ pub struct Row {
         serialize_with = "serialize_zoned_as_offset",
         deserialize_with = "deserialize_zoned_assume_ny"
     )]
-    pub hour_beginning: Zoned,
+    pub hour_beginning: ZonedDateTime,
     pub ptid: u32,
     pub component: LmpComponent,
     #[serde(with = "rust_decimal::serde::float")]
@@ -427,7 +427,7 @@ ORDER BY component, ptid, hour_beginning;
     let offers_iter = stmt.query_map([], |row| {
         let micro: i64 = row.get(0).unwrap();
         Ok(Row {
-            hour_beginning: Zoned::new(
+            hour_beginning: ZonedDateTime::new(
                 Timestamp::from_microsecond(micro).unwrap(),
                 TimeZone::get("America/New_York").unwrap(),
             ),

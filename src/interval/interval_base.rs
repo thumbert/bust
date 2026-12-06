@@ -1,7 +1,7 @@
 use jiff::{
     civil::{Date, DateTime},
     tz::TimeZone,
-    ToSpan, Zoned,
+    ToSpan, ZonedDateTime,
 };
 
 use crate::interval::{date_tz::DateTz, hour_tz::HourTz, month_tz::MonthTz, term_tz::TermTz};
@@ -17,7 +17,7 @@ pub trait DateExt {
 impl DateExt for Date {
     fn to_zoned_date(&self, tz: TimeZone) -> DateTz {
         let dt = self.at(0, 0, 0, 0);
-        DateTz::containing(&dt.to_zoned(tz).unwrap())
+        DateTz::containing(&dt.to_zoned_datetime(tz).unwrap())
     }
 
     /// Up to and including the end date
@@ -91,21 +91,21 @@ pub trait IntervalLike {
 }
 
 pub trait IntervalTzLike: PartialEq + Clone {
-    fn start(&self) -> Zoned;
-    fn end(&self) -> Zoned;
-    fn contains(&self, dt: Zoned) -> bool {
+    fn start(&self) -> ZonedDateTime;
+    fn end(&self) -> ZonedDateTime;
+    fn contains(&self, dt: ZonedDateTime) -> bool {
         dt >= self.start() && dt < self.end()
     }
 }
 
 #[derive(PartialEq, Debug, Clone, Hash, Eq, PartialOrd, Ord)]
 pub struct IntervalTz {
-    pub start: Zoned,
-    pub end: Zoned,
+    pub start: ZonedDateTime,
+    pub end: ZonedDateTime,
 }
 
 impl IntervalTz {
-    pub fn new(start: Zoned, end: Zoned) -> Option<Self> {
+    pub fn new(start: ZonedDateTime, end: ZonedDateTime) -> Option<Self> {
         if start.time_zone() != end.time_zone() || end < start {
             return None;
         }
@@ -114,10 +114,10 @@ impl IntervalTz {
 }
 
 impl IntervalTzLike for IntervalTz {
-    fn start(&self) -> Zoned {
+    fn start(&self) -> ZonedDateTime {
         self.start.clone()
     }
-    fn end(&self) -> Zoned {
+    fn end(&self) -> ZonedDateTime {
         self.end.clone()
     }
 }

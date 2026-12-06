@@ -1,7 +1,7 @@
 use duckdb::Connection;
 use jiff::civil::Date;
 use jiff::Timestamp;
-use jiff::{tz::TimeZone, Zoned};
+use jiff::{tz::TimeZone, ZonedDateTime};
 use log::{error, info};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
@@ -131,8 +131,8 @@ ORDER BY hour_beginning, ptid;
 
     /// Look for missing days
     pub fn download_missing_days(&self, month: Month) -> Result<(), Box<dyn Error>> {
-        let mut last = Zoned::now().date();
-        if Zoned::now().hour() > 13 {
+        let mut last = ZonedDateTime::now().date();
+        if ZonedDateTime::now().hour() > 13 {
             last = last.tomorrow()?;
         }
         for day in month.days() {
@@ -156,7 +156,7 @@ pub struct Record {
         serialize_with = "serialize_zoned_as_offset",
         deserialize_with = "deserialize_zoned_assume_ny"
     )]
-    pub hour_beginning: Zoned,
+    pub hour_beginning: ZonedDateTime,
     pub ptid: u32,
     #[serde(with = "rust_decimal::serde::float")]
     pub lmp: Decimal,
@@ -172,7 +172,7 @@ pub struct RecordMcc {
         serialize_with = "serialize_zoned_as_offset",
         deserialize_with = "deserialize_zoned_assume_ny"
     )]
-    pub hour_beginning: Zoned,
+    pub hour_beginning: ZonedDateTime,
     pub ptid: u32,
     #[serde(with = "rust_decimal::serde::float")]
     pub mcc: Decimal,
@@ -347,7 +347,7 @@ FROM da_lmp WHERE 1=1"#,
     let mut stmt = conn.prepare(&query)?;
     let rows = stmt.query_map([], |row| {
         let _micros0: i64 = row.get::<usize, i64>(0)?;
-        let hour_beginning = Zoned::new(
+        let hour_beginning = ZonedDateTime::new(
             Timestamp::from_microsecond(_micros0).unwrap(),
             TimeZone::get("America/New_York").unwrap(),
         );
@@ -424,7 +424,7 @@ FROM da_lmp WHERE 1=1"#,
     let mut stmt = conn.prepare(&query)?;
     let rows = stmt.query_map([], |row| {
         let _micros0: i64 = row.get::<usize, i64>(0)?;
-        let hour_beginning = Zoned::new(
+        let hour_beginning = ZonedDateTime::new(
             Timestamp::from_microsecond(_micros0).unwrap(),
             TimeZone::get("America/New_York").unwrap(),
         );
@@ -442,9 +442,9 @@ FROM da_lmp WHERE 1=1"#,
 
 #[derive(Debug, Default, Deserialize)]
 pub struct QueryFilter {
-    pub hour_beginning: Option<Zoned>,
-    pub hour_beginning_gte: Option<Zoned>,
-    pub hour_beginning_lt: Option<Zoned>,
+    pub hour_beginning: Option<ZonedDateTime>,
+    pub hour_beginning_gte: Option<ZonedDateTime>,
+    pub hour_beginning_lt: Option<ZonedDateTime>,
     pub ptid: Option<u32>,
     pub ptid_in: Option<Vec<u32>>,
     pub ptid_gte: Option<u32>,
@@ -479,17 +479,17 @@ impl QueryFilterBuilder {
         self.inner
     }
 
-    pub fn hour_beginning(mut self, value: Zoned) -> Self {
+    pub fn hour_beginning(mut self, value: ZonedDateTime) -> Self {
         self.inner.hour_beginning = Some(value);
         self
     }
 
-    pub fn hour_beginning_gte(mut self, value: Zoned) -> Self {
+    pub fn hour_beginning_gte(mut self, value: ZonedDateTime) -> Self {
         self.inner.hour_beginning_gte = Some(value);
         self
     }
 
-    pub fn hour_beginning_lt(mut self, value: Zoned) -> Self {
+    pub fn hour_beginning_lt(mut self, value: ZonedDateTime) -> Self {
         self.inner.hour_beginning_lt = Some(value);
         self
     }

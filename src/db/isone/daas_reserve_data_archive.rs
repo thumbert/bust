@@ -1,6 +1,6 @@
 use duckdb::{params, Connection};
 use flate2::read::GzDecoder;
-use jiff::{civil::*, Timestamp, Zoned};
+use jiff::{civil::*, Timestamp, ZonedDateTime};
 use log::{error, info};
 use rust_decimal::Decimal;
 use serde_json::Value;
@@ -14,7 +14,7 @@ use crate::interval::month::Month;
 
 #[derive(Debug, PartialEq)]
 pub struct Row {
-    hour_beginning: Zoned,
+    hour_beginning: ZonedDateTime,
     ten_min_spin_req_mw: Decimal,
     total_ten_min_req_mw: Decimal,
     total_thirty_min_req_mw: Decimal,
@@ -143,8 +143,8 @@ impl DaasReserveDataArchive {
 
     /// Look for missing days
     pub fn download_missing_days(&self, month: Month) -> Result<(), Box<dyn Error>> {
-        let mut last = Zoned::now().date();
-        if Zoned::now().hour() > 13 {
+        let mut last = ZonedDateTime::now().date();
+        if ZonedDateTime::now().hour() > 13 {
             last = last.tomorrow()?;
         }
         for day in month.days() {

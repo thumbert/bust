@@ -2,7 +2,7 @@ use duckdb::Connection;
 use flate2::read::GzDecoder;
 use jiff::civil::*;
 use jiff::Timestamp;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use log::error;
 use log::info;
 use serde::Serialize;
@@ -325,7 +325,7 @@ impl HqHydroDataArchive {
             return Err(format!("Request failed with status {}", resp.status()).into());
         }
         let body = resp.text()?;
-        let today: Date = Zoned::now().date();
+        let today: Date = ZonedDateTime::now().date();
         let path = &self.filename(&today);
         let dir = Path::new(path).parent().unwrap();
         let _ = fs::create_dir_all(dir);

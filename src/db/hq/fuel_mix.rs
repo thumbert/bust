@@ -20,7 +20,7 @@ use url::form_urlencoded;
 
 use crate::utils::serde_helpers::*;
 use jiff::Timestamp;
-use jiff::{tz::TimeZone, Zoned};
+use jiff::{tz::TimeZone, ZonedDateTime};
 
 use crate::interval::month::Month;
 
@@ -185,7 +185,7 @@ INSERT INTO fuel_mix
 
         // let resp = reqwest::blocking::get(url).expect("request failed");
         let body = resp.text().expect("body invalid");
-        let day = Zoned::now().date();
+        let day = ZonedDateTime::now().date();
         let path =         self.base_dir.to_owned()
             + "/Raw2/"
             + &day.year().to_string()
@@ -219,7 +219,7 @@ pub struct Record {
         serialize_with = "serialize_zoned_as_offset",
         deserialize_with = "deserialize_zoned_assume_ny"
     )]
-    pub zoned: Zoned,
+    pub zoned: ZonedDateTime,
     pub total: i64,
     pub hydro: i64,
     pub wind: i64,
@@ -282,7 +282,7 @@ LIMIT {};",
     let mut stmt = conn.prepare(&query)?;
     let rows = stmt.query_map([], |row| {
         let _micros0: i64 = row.get::<usize, i64>(0)?;
-        let zoned = Zoned::new(
+        let zoned = ZonedDateTime::new(
             Timestamp::from_microsecond(_micros0).unwrap(),
             TimeZone::get("America/New_York").unwrap(),
         );
@@ -308,9 +308,9 @@ LIMIT {};",
 
 #[derive(Debug, Default, Deserialize)]
 pub struct QueryFilter {
-    pub zoned: Option<Zoned>,
-    pub zoned_gte: Option<Zoned>,
-    pub zoned_lt: Option<Zoned>,
+    pub zoned: Option<ZonedDateTime>,
+    pub zoned_gte: Option<ZonedDateTime>,
+    pub zoned_lt: Option<ZonedDateTime>,
 }
 
 impl QueryFilter {
@@ -347,17 +347,17 @@ impl QueryFilterBuilder {
         self.inner
     }
 
-    pub fn zoned(mut self, value: Zoned) -> Self {
+    pub fn zoned(mut self, value: ZonedDateTime) -> Self {
         self.inner.zoned = Some(value);
         self
     }
 
-    pub fn zoned_gte(mut self, value: Zoned) -> Self {
+    pub fn zoned_gte(mut self, value: ZonedDateTime) -> Self {
         self.inner.zoned_gte = Some(value);
         self
     }
 
-    pub fn zoned_lt(mut self, value: Zoned) -> Self {
+    pub fn zoned_lt(mut self, value: ZonedDateTime) -> Self {
         self.inner.zoned_lt = Some(value);
         self
     }

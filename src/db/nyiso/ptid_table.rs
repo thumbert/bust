@@ -6,7 +6,7 @@ use std::error::Error;
 
 use duckdb::Connection;
 use jiff::civil::Date;
-use jiff::{ToSpan, Zoned};
+use jiff::{ToSpan, ZonedDateTime};
 use serde::{Deserialize, Serialize};
 use url::form_urlencoded;
 
@@ -36,7 +36,7 @@ impl NyisoPtidTableArchive {
     /// See https://mis.nyiso.com/public/csv/DAMLimitingConstraints/20260101DAMLimitingConstraints_csv.zip
     /// Take the monthly zip file, extract it and compress each individual day as a gz file.
     pub fn download_file(&self) -> Result<(), Box<dyn Error>> {
-        let binding = self.filename(&Zoned::now().date());
+        let binding = self.filename(&ZonedDateTime::now().date());
 
         let url = "http://mis.nyiso.com/public/csv/generator/generator.csv";
         let mut resp = reqwest::blocking::get(url)?;
@@ -460,7 +460,7 @@ mod tests {
             .try_init();
         dotenvy::from_path(Path::new(".env/test.env")).unwrap();
         let archive = ProdDb::nyiso_ptid_table();
-        let today = Zoned::now().date();
+        let today = ZonedDateTime::now().date();
         archive.update_duckdb(today)?;
         Ok(())
     }

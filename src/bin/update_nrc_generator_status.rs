@@ -7,7 +7,7 @@ use bust::{
 };
 use clap::Parser;
 use duckdb::Connection;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use log::{error, info};
 use serde::{Deserialize, Serialize};
 
@@ -61,7 +61,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let notification_threshold_mw = 5;
 
     let archive = ProdDb::nrc_generator_status();
-    let today = Zoned::now().date();
+    let today = ZonedDateTime::now().date();
     let yesterday = today.yesterday().unwrap();
     let year = yesterday.year();
     match archive.download_years(vec![year.into()]) {

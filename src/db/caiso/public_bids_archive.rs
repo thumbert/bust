@@ -6,7 +6,7 @@ use duckdb::Connection;
 use futures::StreamExt;
 use jiff::civil::Date;
 use jiff::Timestamp;
-use jiff::{tz::TimeZone, ToSpan, Zoned};
+use jiff::{tz::TimeZone, ToSpan, ZonedDateTime};
 use log::{error, info};
 use reqwest::get;
 use rust_decimal::Decimal;
@@ -224,7 +224,7 @@ INSERT INTO public_bids_da
 
     /// Get the last date for which data is available.
     pub fn get_last_day(&self) -> Date {
-        let mut last = Zoned::now().date();
+        let mut last = ZonedDateTime::now().date();
         last = last.saturating_sub(3.months());
         last
     }
@@ -255,20 +255,20 @@ pub struct Record {
         serialize_with = "serialize_zoned_as_offset",
         deserialize_with = "deserialize_zoned_assume_la"
     )]
-    pub hour_beginning: Zoned,
+    pub hour_beginning: ZonedDateTime,
     pub resource_type: ResourceType,
     pub scheduling_coordinator_seq: u32,
     pub resource_bid_seq: u32,
-    pub time_interval_start: Option<Zoned>,
-    pub time_interval_end: Option<Zoned>,
+    pub time_interval_start: Option<ZonedDateTime>,
+    pub time_interval_end: Option<ZonedDateTime>,
     pub product_bid_desc: Option<String>,
     pub product_bid_mrid: Option<String>,
     pub market_product_desc: Option<String>,
     pub market_product_type: Option<String>,
     #[serde(with = "rust_decimal::serde::float_option")]
     pub self_sched_mw: Option<Decimal>,
-    pub sch_bid_time_interval_start: Option<Zoned>,
-    pub sch_bid_time_interval_end: Option<Zoned>,
+    pub sch_bid_time_interval_start: Option<ZonedDateTime>,
+    pub sch_bid_time_interval_end: Option<ZonedDateTime>,
     #[serde(with = "rust_decimal::serde::float_option")]
     pub sch_bid_xaxis_data: Option<Decimal>,
     #[serde(with = "rust_decimal::serde::float_option")]
@@ -922,7 +922,7 @@ LIMIT {};",
     let mut stmt = conn.prepare(&query)?;
     let rows = stmt.query_map([], |row| {
         let _micros0: i64 = row.get::<usize, i64>(0)?;
-        let hour_beginning = Zoned::new(
+        let hour_beginning = ZonedDateTime::new(
             Timestamp::from_microsecond(_micros0).unwrap(),
             TimeZone::get("America/Los_Angeles").unwrap(),
         );
@@ -935,14 +935,14 @@ LIMIT {};",
         let resource_bid_seq: u32 = row.get::<usize, u32>(3)?;
         let _micros4: Option<i64> = row.get::<usize, Option<i64>>(4)?;
         let time_interval_start = _micros4.map(|micros| {
-            Zoned::new(
+            ZonedDateTime::new(
                 Timestamp::from_microsecond(micros).unwrap(),
                 TimeZone::get("America/Los_Angeles").unwrap(),
             )
         });
         let _micros5: Option<i64> = row.get::<usize, Option<i64>>(5)?;
         let time_interval_end = _micros5.map(|micros| {
-            Zoned::new(
+            ZonedDateTime::new(
                 Timestamp::from_microsecond(micros).unwrap(),
                 TimeZone::get("America/Los_Angeles").unwrap(),
             )
@@ -954,14 +954,14 @@ LIMIT {};",
         let self_sched_mw: Option<Decimal> = row.get(10)?;
         let _micros11: Option<i64> = row.get::<usize, Option<i64>>(11)?;
         let sch_bid_time_interval_start = _micros11.map(|micros| {
-            Zoned::new(
+            ZonedDateTime::new(
                 Timestamp::from_microsecond(micros).unwrap(),
                 TimeZone::get("America/Los_Angeles").unwrap(),
             )
         });
         let _micros12: Option<i64> = row.get::<usize, Option<i64>>(12)?;
         let sch_bid_time_interval_end = _micros12.map(|micros| {
-            Zoned::new(
+            ZonedDateTime::new(
                 Timestamp::from_microsecond(micros).unwrap(),
                 TimeZone::get("America/Los_Angeles").unwrap(),
             )
@@ -1005,9 +1005,9 @@ LIMIT {};",
 
 #[derive(Debug, Default, Deserialize)]
 pub struct QueryFilter {
-    pub hour_beginning: Option<Zoned>,
-    pub hour_beginning_gte: Option<Zoned>,
-    pub hour_beginning_lt: Option<Zoned>,
+    pub hour_beginning: Option<ZonedDateTime>,
+    pub hour_beginning_gte: Option<ZonedDateTime>,
+    pub hour_beginning_lt: Option<ZonedDateTime>,
     pub resource_type: Option<ResourceType>,
     pub resource_type_in: Option<Vec<ResourceType>>,
     pub scheduling_coordinator_seq: Option<u32>,
@@ -1018,12 +1018,12 @@ pub struct QueryFilter {
     pub resource_bid_seq_in: Option<Vec<u32>>,
     pub resource_bid_seq_gte: Option<u32>,
     pub resource_bid_seq_lte: Option<u32>,
-    pub time_interval_start: Option<Zoned>,
-    pub time_interval_start_gte: Option<Zoned>,
-    pub time_interval_start_lt: Option<Zoned>,
-    pub time_interval_end: Option<Zoned>,
-    pub time_interval_end_gte: Option<Zoned>,
-    pub time_interval_end_lt: Option<Zoned>,
+    pub time_interval_start: Option<ZonedDateTime>,
+    pub time_interval_start_gte: Option<ZonedDateTime>,
+    pub time_interval_start_lt: Option<ZonedDateTime>,
+    pub time_interval_end: Option<ZonedDateTime>,
+    pub time_interval_end_gte: Option<ZonedDateTime>,
+    pub time_interval_end_lt: Option<ZonedDateTime>,
     pub product_bid_desc: Option<String>,
     pub product_bid_desc_like: Option<String>,
     pub product_bid_desc_in: Option<Vec<String>>,
@@ -1040,12 +1040,12 @@ pub struct QueryFilter {
     pub self_sched_mw_in: Option<Vec<Decimal>>,
     pub self_sched_mw_gte: Option<Decimal>,
     pub self_sched_mw_lte: Option<Decimal>,
-    pub sch_bid_time_interval_start: Option<Zoned>,
-    pub sch_bid_time_interval_start_gte: Option<Zoned>,
-    pub sch_bid_time_interval_start_lt: Option<Zoned>,
-    pub sch_bid_time_interval_end: Option<Zoned>,
-    pub sch_bid_time_interval_end_gte: Option<Zoned>,
-    pub sch_bid_time_interval_end_lt: Option<Zoned>,
+    pub sch_bid_time_interval_start: Option<ZonedDateTime>,
+    pub sch_bid_time_interval_start_gte: Option<ZonedDateTime>,
+    pub sch_bid_time_interval_start_lt: Option<ZonedDateTime>,
+    pub sch_bid_time_interval_end: Option<ZonedDateTime>,
+    pub sch_bid_time_interval_end_gte: Option<ZonedDateTime>,
+    pub sch_bid_time_interval_end_lt: Option<ZonedDateTime>,
     pub sch_bid_xaxis_data: Option<Decimal>,
     pub sch_bid_xaxis_data_in: Option<Vec<Decimal>>,
     pub sch_bid_xaxis_data_gte: Option<Decimal>,
@@ -1354,17 +1354,17 @@ impl QueryFilterBuilder {
         self.inner
     }
 
-    pub fn hour_beginning(mut self, value: Zoned) -> Self {
+    pub fn hour_beginning(mut self, value: ZonedDateTime) -> Self {
         self.inner.hour_beginning = Some(value);
         self
     }
 
-    pub fn hour_beginning_gte(mut self, value: Zoned) -> Self {
+    pub fn hour_beginning_gte(mut self, value: ZonedDateTime) -> Self {
         self.inner.hour_beginning_gte = Some(value);
         self
     }
 
-    pub fn hour_beginning_lt(mut self, value: Zoned) -> Self {
+    pub fn hour_beginning_lt(mut self, value: ZonedDateTime) -> Self {
         self.inner.hour_beginning_lt = Some(value);
         self
     }
@@ -1419,32 +1419,32 @@ impl QueryFilterBuilder {
         self
     }
 
-    pub fn time_interval_start(mut self, value: Zoned) -> Self {
+    pub fn time_interval_start(mut self, value: ZonedDateTime) -> Self {
         self.inner.time_interval_start = Some(value);
         self
     }
 
-    pub fn time_interval_start_gte(mut self, value: Zoned) -> Self {
+    pub fn time_interval_start_gte(mut self, value: ZonedDateTime) -> Self {
         self.inner.time_interval_start_gte = Some(value);
         self
     }
 
-    pub fn time_interval_start_lt(mut self, value: Zoned) -> Self {
+    pub fn time_interval_start_lt(mut self, value: ZonedDateTime) -> Self {
         self.inner.time_interval_start_lt = Some(value);
         self
     }
 
-    pub fn time_interval_end(mut self, value: Zoned) -> Self {
+    pub fn time_interval_end(mut self, value: ZonedDateTime) -> Self {
         self.inner.time_interval_end = Some(value);
         self
     }
 
-    pub fn time_interval_end_gte(mut self, value: Zoned) -> Self {
+    pub fn time_interval_end_gte(mut self, value: ZonedDateTime) -> Self {
         self.inner.time_interval_end_gte = Some(value);
         self
     }
 
-    pub fn time_interval_end_lt(mut self, value: Zoned) -> Self {
+    pub fn time_interval_end_lt(mut self, value: ZonedDateTime) -> Self {
         self.inner.time_interval_end_lt = Some(value);
         self
     }
@@ -1529,32 +1529,32 @@ impl QueryFilterBuilder {
         self
     }
 
-    pub fn sch_bid_time_interval_start(mut self, value: Zoned) -> Self {
+    pub fn sch_bid_time_interval_start(mut self, value: ZonedDateTime) -> Self {
         self.inner.sch_bid_time_interval_start = Some(value);
         self
     }
 
-    pub fn sch_bid_time_interval_start_gte(mut self, value: Zoned) -> Self {
+    pub fn sch_bid_time_interval_start_gte(mut self, value: ZonedDateTime) -> Self {
         self.inner.sch_bid_time_interval_start_gte = Some(value);
         self
     }
 
-    pub fn sch_bid_time_interval_start_lt(mut self, value: Zoned) -> Self {
+    pub fn sch_bid_time_interval_start_lt(mut self, value: ZonedDateTime) -> Self {
         self.inner.sch_bid_time_interval_start_lt = Some(value);
         self
     }
 
-    pub fn sch_bid_time_interval_end(mut self, value: Zoned) -> Self {
+    pub fn sch_bid_time_interval_end(mut self, value: ZonedDateTime) -> Self {
         self.inner.sch_bid_time_interval_end = Some(value);
         self
     }
 
-    pub fn sch_bid_time_interval_end_gte(mut self, value: Zoned) -> Self {
+    pub fn sch_bid_time_interval_end_gte(mut self, value: ZonedDateTime) -> Self {
         self.inner.sch_bid_time_interval_end_gte = Some(value);
         self
     }
 
-    pub fn sch_bid_time_interval_end_lt(mut self, value: Zoned) -> Self {
+    pub fn sch_bid_time_interval_end_lt(mut self, value: ZonedDateTime) -> Self {
         self.inner.sch_bid_time_interval_end_lt = Some(value);
         self
     }

@@ -5,7 +5,7 @@ use duckdb::{
     Connection, Result,
 };
 use itertools::Itertools;
-use jiff::{civil::Date, tz::TimeZone, Timestamp, ToSpan, Zoned};
+use jiff::{civil::Date, tz::TimeZone, Timestamp, ToSpan, ZonedDateTime};
 
 use crate::db::isone::mis::sd_daasdt::{
     AssetType, ProductType, RowTab0, RowTab1, RowTab6, RowTab7, SdDaasdtArchive,
@@ -500,7 +500,7 @@ ORDER BY subaccount_id, report_date, hour_beginning;
             account_id: row.get::<usize, usize>(0).unwrap(),
             report_date: Date::ZERO.checked_add(n.days()).unwrap(),
             version: Timestamp::from_microsecond(row.get::<usize, i64>(2).unwrap()).unwrap(),
-            hour_beginning: Zoned::new(ts, time_zone.clone()),
+            hour_beginning: ZonedDateTime::new(ts, time_zone.clone()),
             asset_id: row.get(4).unwrap(),
             asset_name: row.get(5).unwrap(),
             subaccount_id: row.get(6).unwrap(),
@@ -568,7 +568,7 @@ ORDER BY subaccount_id, report_date, hour_beginning;
             account_id: row.get::<usize, usize>(0).unwrap(),
             report_date: Date::ZERO.checked_add(n.days()).unwrap(),
             version: Timestamp::from_microsecond(row.get::<usize, i64>(2).unwrap()).unwrap(),
-            hour_beginning: Zoned::new(ts, time_zone.clone()),
+            hour_beginning: ZonedDateTime::new(ts, time_zone.clone()),
             asset_id: row.get(4).unwrap(),
             asset_name: row.get(5).unwrap(),
             subaccount_id: row.get(6).unwrap(),
@@ -637,7 +637,7 @@ ORDER BY subaccount_id, report_date, hour_beginning;
             version: Timestamp::from_microsecond(row.get::<usize, i64>(2).unwrap()).unwrap(),
             subaccount_id: row.get(3).unwrap(),
             subaccount_name: row.get(4).unwrap(),
-            hour_beginning: Zoned::new(ts, time_zone.clone()),
+            hour_beginning: ZonedDateTime::new(ts, time_zone.clone()),
             rt_load_obligation,
             rt_external_node_load_obligation,
             rt_dard_load_obligation_reduction,
@@ -709,7 +709,7 @@ ORDER BY subaccount_id, report_date, hour_beginning;
             version: Timestamp::from_microsecond(row.get::<usize, i64>(2).unwrap()).unwrap(),
             subaccount_id: row.get(3).unwrap(),
             subaccount_name: row.get(4).unwrap(),
-            hour_beginning: Zoned::new(ts, time_zone.clone()),
+            hour_beginning: ZonedDateTime::new(ts, time_zone.clone()),
             rt_load_obligation,
             rt_external_node_load_obligation,
             rt_dard_load_obligation_reduction,

@@ -1,7 +1,7 @@
 use std::error::Error;
 
 use bust::db::prod_db::ProdDb;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 
 fn main() -> Result<(), Box<dyn Error>> {
     env_logger::builder()
@@ -11,7 +11,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let archive = ProdDb::nyiso_scheduled_outages();
     archive.download_file()?;
 
-    let today = Zoned::now().date();
+    let today = ZonedDateTime::now().date();
     let res = archive.update_duckdb(today);
     match res {
         Ok(_) => log::info!(

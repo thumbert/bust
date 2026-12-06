@@ -3,7 +3,7 @@ use std::{env, error::Error, fs::remove_file, path::Path, time::SystemTime};
 use build_html::Html;
 use bust::utils::send_email::*;
 use clap::Parser;
-use jiff::{Timestamp, Zoned};
+use jiff::{Timestamp, ZonedDateTime};
 use log::info;
 use num_format::{Locale, ToFormattedString};
 use regex::Regex;
@@ -15,15 +15,15 @@ use tokio::fs::metadata;
 
 #[derive(Debug, Serialize, Deserialize)]
 struct PeakLoad {
-    report_timestamp: Zoned,
-    snapshot_as_of: Zoned,
+    report_timestamp: ZonedDateTime,
+    snapshot_as_of: ZonedDateTime,
     mw: Decimal,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 struct PeakLoadWithChange {
-    report_timestamp: Zoned,
-    snapshot_as_of: Zoned,
+    report_timestamp: ZonedDateTime,
+    snapshot_as_of: ZonedDateTime,
     mw: Decimal,
     change: Option<Decimal>,
 }
@@ -116,7 +116,7 @@ fn has_published_report_today(html: &str) -> bool {
     let report_timestamp = extract_report_timestamp(line)
         .ok_or("Failed to extract report timestamp")
         .unwrap();
-    report_timestamp.date() == Zoned::now().date()
+    report_timestamp.date() == ZonedDateTime::now().date()
 }
 
 // Archive the current peak load value to the CSV file
@@ -124,7 +124,7 @@ async fn archive_current_peak_load() -> Result<(), Box<dyn Error>> {
     let (as_of, value) = extract_current_peak_load().await?;
     let record = PeakLoad {
         report_timestamp: as_of,
-        snapshot_as_of: Zoned::now(),
+        snapshot_as_of: ZonedDateTime::now(),
         mw: value,
     };
     info!("Archiving current peak load: {:?}", record);
@@ -163,7 +163,7 @@ async fn get_html_page() -> Result<String, Box<dyn Error>> {
     Ok(html)
 }
 
-async fn extract_current_peak_load() -> Result<(Zoned, Decimal), Box<dyn Error>> {
+async fn extract_current_peak_load() -> Result<(ZonedDateTime, Decimal), Box<dyn Error>> {
     use scraper::{Html, Selector};
     let html = get_html_page().await?;
 
@@ -203,7 +203,7 @@ async fn extract_current_peak_load() -> Result<(Zoned, Decimal), Box<dyn Error>>
 
 /// Pass in the line containing the report timestamp, e.g.
 /// `<p>Report Generated 12/07/2025 09:07 EST</p>`
-fn extract_report_timestamp(s: &str) -> Option<Zoned> {
+fn extract_report_timestamp(s: &str) -> Option<ZonedDateTime> {
     // Regex to capture MM/DD/YYYY HH:MM TZ
     let re =
         Regex::new(r"Report Generated (\d{2})/(\d{2})/(\d{4}) (\d{2}):(\d{2}) (\w{3})").unwrap();
@@ -263,7 +263,7 @@ async fn send_email_alert(changes: Vec<PeakLoadWithChange>) -> Result<(), Box<dy
     let html = make_content(changes)?;
     println!("Generated email content: {:?}", html);
 
-    let for_date = Zoned::now().date().tomorrow()?;
+    let for_date = ZonedDateTime::now().date().tomorrow()?;
     let response = send_email(
         env::var("EMAIL_FROM").unwrap(),
         vec![env::var("EMAIL_WORK").unwrap()],
@@ -309,7 +309,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         )?
         .in_tz("America/New_York")?
         .date();
-        if dt != Zoned::now().date() {
+        if dt != ZonedDateTime::now().date() {
             remove_file(get_file_path())?;
         }
     }
@@ -326,7 +326,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
             info!("Detected changes in peak load forecast: {:?}", changes);
             // check if the last change is close to right now.
             let last_change = changes.last().unwrap();
-            let now = Zoned::now();
+            let now = ZonedDateTime::now();
             let duration_since_change = now.duration_since(&last_change.snapshot_as_of);
             if duration_since_change.as_secs() <= 30 {
                 info!("Last change is within the minute, sending alert email...");

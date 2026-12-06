@@ -3,7 +3,7 @@
 // Note the alternative dataset with hourly data:  electricity_demand_other.rs
 
 use jiff::civil::*;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use log::error;
 use log::info;
 use rust_decimal::Decimal;
@@ -25,7 +25,7 @@ pub struct HqPrelimTotalDemandArchive {
 
 #[derive(Debug, Serialize)]
 pub struct Row {
-    pub zoned: Zoned,
+    pub zoned: ZonedDateTime,
     pub value: Decimal,
 }
 
@@ -109,7 +109,7 @@ INSERT INTO total_demand_prelim
         let url = "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/demande-electricite-quebec/records?limit=100";
         let resp = reqwest::blocking::get(url).expect("request failed");
         let body = resp.text().expect("body invalid");
-        let today: Date = Zoned::now().date();
+        let today: Date = ZonedDateTime::now().date();
         let path = &self.filename(&today);
         let dir = Path::new(path).parent().unwrap();
         let _ = fs::create_dir_all(dir);

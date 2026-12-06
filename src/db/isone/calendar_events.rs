@@ -1,5 +1,5 @@
 use jiff::civil::Date;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use log::{error, info};
 use std::error::Error;
 use std::path::Path;
@@ -108,7 +108,7 @@ ORDER BY hour_beginning, ptid;
 
     /// Look for missing days.  Does not download current day.
     pub fn download_missing_days(&self, month: Month) -> Result<(), Box<dyn Error>> {
-        let last = Zoned::now().date();
+        let last = ZonedDateTime::now().date();
         for day in month.days() {
             if day >= last {
                 // incomplete day, don't download

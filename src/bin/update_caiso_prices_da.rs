@@ -5,7 +5,7 @@ use bust::{
     interval::month::month,
 };
 use clap::Parser;
-use jiff::{ToSpan, Zoned};
+use jiff::{ToSpan, ZonedDateTime};
 use log::{error, info};
 
 #[derive(Parser, Debug)]
@@ -27,10 +27,10 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     dotenvy::from_path(Path::new(format!(".env/{}.env", args.env).as_str())).unwrap();
 
-    let tomorrow = Zoned::now().date().tomorrow().unwrap();
+    let tomorrow = ZonedDateTime::now().date().tomorrow().unwrap();
     let archive = ProdDb::caiso_dalmp();
     for i in 0..6 {
-        if i == 0 && Zoned::now().hour() < 18 {
+        if i == 0 && ZonedDateTime::now().hour() < 18 {
             continue;
         }
         let date = tomorrow - i.days();

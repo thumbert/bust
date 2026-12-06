@@ -11,7 +11,7 @@ use bust::{
 };
 use clap::Parser;
 use duckdb::AccessMode;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use log::{error, info};
 
 #[derive(Parser, Debug)]
@@ -31,8 +31,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     dotenvy::from_path(Path::new(format!(".env/{}.env", args.env).as_str())).unwrap();
     let archive = ProdDb::isone_da_binding_constraints();
 
-    let tomorrow = Zoned::now().date().tomorrow().unwrap();
-    while !is_dalmp_published(tomorrow).unwrap() && Zoned::now().hour() < 22 {
+    let tomorrow = ZonedDateTime::now().date().tomorrow().unwrap();
+    while !is_dalmp_published(tomorrow).unwrap() && ZonedDateTime::now().hour() < 22 {
         info!(
             "DA LMP for {} is not published yet. Sleeping for 5 minutes...",
             tomorrow

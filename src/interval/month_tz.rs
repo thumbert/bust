@@ -1,11 +1,11 @@
 use std::fmt::{self, Formatter};
 
-use jiff::{ToSpan, Zoned, civil::date, tz::TimeZone};
+use jiff::{ToSpan, ZonedDateTime, civil::date, tz::TimeZone};
 
 use crate::interval::{date_tz::DateTz, interval_base::{DateExt, IntervalTzLike}, term_tz::TermTz};
 
 #[derive(PartialEq, Debug, Clone, Hash, Eq, PartialOrd, Ord)]
-pub struct MonthTz(Zoned);
+pub struct MonthTz(ZonedDateTime);
 
 pub fn month_tz(year: i16, month: i8, tz: &str) -> MonthTz {
     MonthTz::new(year, month, tz)
@@ -17,7 +17,7 @@ impl MonthTz {
         MonthTz(start)
     }
 
-    pub fn containing(zoned: Zoned) -> Self {
+    pub fn containing(zoned: ZonedDateTime) -> Self {
         MonthTz(
             zoned
                 .with()
@@ -85,10 +85,10 @@ impl MonthTz {
 }
 
 impl IntervalTzLike for MonthTz {
-    fn start(&self) -> Zoned {
+    fn start(&self) -> ZonedDateTime {
         self.0.clone()
     }
-    fn end(&self) -> Zoned {
+    fn end(&self) -> ZonedDateTime {
         self.0.saturating_add(1.month())
     }
 }

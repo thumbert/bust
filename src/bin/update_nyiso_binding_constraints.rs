@@ -5,7 +5,7 @@ use bust::{
     interval::month::{month, Month},
 };
 use clap::Parser;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None)]
@@ -25,8 +25,8 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     dotenvy::from_path(Path::new(format!(".env/{}.env", args.env).as_str())).unwrap();
 
-    let mut asof = Zoned::now().date();
-    if Zoned::now().hour() >= 10 {
+    let mut asof = ZonedDateTime::now().date();
+    if ZonedDateTime::now().hour() >= 10 {
         asof = asof.tomorrow().unwrap();
     }
 

@@ -16,7 +16,7 @@ use crate::utils::serde_helpers::*;
 use convert_case::{Case, Casing};
 use jiff::Timestamp;
 use jiff::{civil::Date, ToSpan};
-use jiff::{tz::TimeZone, Zoned};
+use jiff::{tz::TimeZone, ZonedDateTime};
 use std::str::FromStr;
 
 #[derive(Clone)]
@@ -370,7 +370,7 @@ pub struct Record {
         serialize_with = "serialize_zoned_as_offset",
         deserialize_with = "deserialize_zoned_assume_ny"
     )]
-    pub hour_beginning: Zoned,
+    pub hour_beginning: ZonedDateTime,
     pub location_id: u32,
     pub location_name: String,
     pub location_type: LocationType,
@@ -651,7 +651,7 @@ LIMIT {};",
         let subaccount_id: u32 = row.get::<usize, u32>(3)?;
         let subaccount_name: String = row.get::<usize, String>(4)?;
         let _micros5: i64 = row.get::<usize, i64>(5)?;
-        let hour_beginning = Zoned::new(
+        let hour_beginning = ZonedDateTime::new(
             Timestamp::from_microsecond(_micros5).unwrap(),
             TimeZone::get("America/New_York").unwrap(),
         );

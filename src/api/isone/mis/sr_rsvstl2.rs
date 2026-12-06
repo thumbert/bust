@@ -1,7 +1,7 @@
 use std::error::Error;
 
 use duckdb::{params, AccessMode, Config, Connection, Result};
-use jiff::{civil::Date, tz::TimeZone, Timestamp, ToSpan, Zoned};
+use jiff::{civil::Date, tz::TimeZone, Timestamp, ToSpan, ZonedDateTime};
 
 use crate::db::isone::mis::sr_rsvstl2::{RowTab3, SrRsvstl2Archive};
 use actix_web::{get, web, HttpResponse, Responder};
@@ -189,7 +189,7 @@ ORDER BY subaccount_id, report_date, hour_beginning;
             account_id: row.get::<usize, usize>(0).unwrap(),
             report_date: Date::ZERO.checked_add(n.days()).unwrap(),
             version: Timestamp::from_second(row.get::<usize, i64>(2).unwrap() / 1_000_000).unwrap(),
-            hour_beginning: Zoned::new(ts, time_zone.clone()),
+            hour_beginning: ZonedDateTime::new(ts, time_zone.clone()),
             asset_id: row.get(4).unwrap(),
             asset_name: row.get(5).unwrap(),
             subaccount_id: row.get(6).unwrap(),

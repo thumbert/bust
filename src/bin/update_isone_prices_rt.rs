@@ -5,7 +5,7 @@ use bust::{
     interval::month::month,
 };
 use clap::Parser;
-use jiff::{ToSpan, Zoned};
+use jiff::{ToSpan, ZonedDateTime};
 use log::{error, info};
 
 #[derive(Parser, Debug)]
@@ -26,7 +26,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     dotenvy::from_path(Path::new(format!(".env/{}.env", args.env).as_str())).unwrap();
 
-    let today = Zoned::now().date();
+    let today = ZonedDateTime::now().date();
     let archive = ProdDb::isone_rtlmp();
     for i in 2..6 {
         let date = today - i.days();

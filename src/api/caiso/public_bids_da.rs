@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use duckdb::AccessMode;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use rust_decimal::Decimal;
 use serde::Deserialize;
 
@@ -44,9 +44,9 @@ pub async fn get_data_api(
 
 #[derive(Debug, Deserialize)]
 pub struct ApiQuery {
-    pub hour_beginning: Option<Zoned>,
-    pub hour_beginning_gte: Option<Zoned>,
-    pub hour_beginning_lt: Option<Zoned>,
+    pub hour_beginning: Option<ZonedDateTime>,
+    pub hour_beginning_gte: Option<ZonedDateTime>,
+    pub hour_beginning_lt: Option<ZonedDateTime>,
     pub resource_type: Option<ResourceType>,
     pub resource_type_in: Option<String>,
     pub scheduling_coordinator_seq: Option<u32>,
@@ -57,12 +57,12 @@ pub struct ApiQuery {
     pub resource_bid_seq_in: Option<String>,
     pub resource_bid_seq_gte: Option<u32>,
     pub resource_bid_seq_lte: Option<u32>,
-    pub time_interval_start: Option<Zoned>,
-    pub time_interval_start_gte: Option<Zoned>,
-    pub time_interval_start_lt: Option<Zoned>,
-    pub time_interval_end: Option<Zoned>,
-    pub time_interval_end_gte: Option<Zoned>,
-    pub time_interval_end_lt: Option<Zoned>,
+    pub time_interval_start: Option<ZonedDateTime>,
+    pub time_interval_start_gte: Option<ZonedDateTime>,
+    pub time_interval_start_lt: Option<ZonedDateTime>,
+    pub time_interval_end: Option<ZonedDateTime>,
+    pub time_interval_end_gte: Option<ZonedDateTime>,
+    pub time_interval_end_lt: Option<ZonedDateTime>,
     pub product_bid_desc: Option<String>,
     pub product_bid_desc_like: Option<String>,
     pub product_bid_desc_in: Option<String>,
@@ -79,12 +79,12 @@ pub struct ApiQuery {
     pub self_sched_mw_in: Option<String>,
     pub self_sched_mw_gte: Option<Decimal>,
     pub self_sched_mw_lte: Option<Decimal>,
-    pub sch_bid_time_interval_start: Option<Zoned>,
-    pub sch_bid_time_interval_start_gte: Option<Zoned>,
-    pub sch_bid_time_interval_start_lt: Option<Zoned>,
-    pub sch_bid_time_interval_end: Option<Zoned>,
-    pub sch_bid_time_interval_end_gte: Option<Zoned>,
-    pub sch_bid_time_interval_end_lt: Option<Zoned>,
+    pub sch_bid_time_interval_start: Option<ZonedDateTime>,
+    pub sch_bid_time_interval_start_gte: Option<ZonedDateTime>,
+    pub sch_bid_time_interval_start_lt: Option<ZonedDateTime>,
+    pub sch_bid_time_interval_end: Option<ZonedDateTime>,
+    pub sch_bid_time_interval_end_gte: Option<ZonedDateTime>,
+    pub sch_bid_time_interval_end_lt: Option<ZonedDateTime>,
     pub sch_bid_xaxis_data: Option<Decimal>,
     pub sch_bid_xaxis_data_in: Option<String>,
     pub sch_bid_xaxis_data_gte: Option<Decimal>,

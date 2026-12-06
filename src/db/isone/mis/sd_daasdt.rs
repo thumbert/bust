@@ -5,7 +5,7 @@ use std::{
 };
 
 use duckdb::{params, Connection};
-use jiff::{civil::Date, Timestamp, Zoned};
+use jiff::{civil::Date, Timestamp, ZonedDateTime};
 use log::{error, info};
 use serde::{Deserialize, Serialize};
 
@@ -68,7 +68,7 @@ pub struct RowTab0 {
     pub account_id: usize,
     pub report_date: Date,
     pub version: Timestamp,
-    pub hour_beginning: Zoned,
+    pub hour_beginning: ZonedDateTime,
     pub asset_id: u32,
     pub asset_name: String,
     pub subaccount_id: u32,
@@ -92,7 +92,7 @@ pub struct RowTab1 {
     pub account_id: usize,
     pub report_date: Date,
     pub version: Timestamp,
-    pub hour_beginning: Zoned,
+    pub hour_beginning: ZonedDateTime,
     pub asset_id: u32,
     pub asset_name: String,
     pub subaccount_id: u32,
@@ -113,7 +113,7 @@ pub struct RowTab6 {
     pub version: Timestamp,
     pub subaccount_id: u32,
     pub subaccount_name: String,
-    pub hour_beginning: Zoned,
+    pub hour_beginning: ZonedDateTime,
     pub rt_load_obligation: f64,
     pub rt_external_node_load_obligation: f64,
     pub rt_dard_load_obligation_reduction: f64,
@@ -141,7 +141,7 @@ pub struct RowTab7 {
     pub version: Timestamp,
     pub subaccount_id: u32,
     pub subaccount_name: String,
-    pub hour_beginning: Zoned,
+    pub hour_beginning: ZonedDateTime,
     pub rt_load_obligation: f64,
     pub rt_external_node_load_obligation: f64,
     pub rt_dard_load_obligation_reduction: f64,
@@ -745,7 +745,7 @@ mod tests {
     use std::{error::Error, str::FromStr};
 
     use csv::StringRecord;
-    use jiff::{civil::date, Zoned};
+    use jiff::{civil::date, ZonedDateTime};
 
     use crate::db::{
         isone::mis::sd_daasdt::*,
@@ -756,7 +756,7 @@ mod tests {
     fn months_test() -> Result<(), Box<dyn Error>> {
         let archive = ProdDb::sd_daasdt();
         let months = archive.get_months();
-        if Zoned::now().date() > date(2025, 3, 1) {
+        if ZonedDateTime::now().date() > date(2025, 3, 1) {
             assert!(!months.is_empty());
         }
         Ok(())

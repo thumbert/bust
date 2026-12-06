@@ -6,7 +6,7 @@ use actix_web::{get, web, HttpResponse, Responder};
 use serde::Deserialize;
 use duckdb::AccessMode;
 
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 
 use crate::utils::lib_duckdb::open_with_retry;
 use crate::db::isone::binding_constraints_da::*;
@@ -44,9 +44,9 @@ pub async fn get_data_api(query: web::Query<ApiQuery>, data: web::Data<IsoneDaBi
 
 #[derive(Debug, Deserialize)]
 struct ApiQuery {
-    pub hour_beginning: Option<Zoned>,
-    pub hour_beginning_gte: Option<Zoned>,
-    pub hour_beginning_lt: Option<Zoned>,
+    pub hour_beginning: Option<ZonedDateTime>,
+    pub hour_beginning_gte: Option<ZonedDateTime>,
+    pub hour_beginning_lt: Option<ZonedDateTime>,
     pub constraint_name: Option<String>,
     pub constraint_name_like: Option<String>,
     pub constraint_name_in: Option<String>,

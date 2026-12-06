@@ -6,7 +6,7 @@ use duckdb::{
     arrow::array::StringArray, types::EnumType::UInt8, types::ValueRef, Connection, Result,
 };
 use itertools::Itertools;
-use jiff::{civil::Date, Timestamp, ToSpan, Zoned};
+use jiff::{civil::Date, Timestamp, ToSpan, ZonedDateTime};
 use serde::{Deserialize, Serialize};
 
 use crate::{
@@ -151,7 +151,7 @@ pub struct EnergyOffer {
         serialize_with = "serialize_zoned_as_offset",
         deserialize_with = "deserialize_zoned_assume_ny"
     )]
-    pub hour_beginning: Zoned,
+    pub hour_beginning: ZonedDateTime,
     pub segment: u8,
     pub quantity: f32,
     pub price: f32,
@@ -216,7 +216,7 @@ ORDER BY "MaskedAssetId", "HourBeginning";
         Ok(EnergyOffer {
             masked_asset_id: row.get(0).unwrap(),
             unit_status: unit_status.parse::<UnitStatus>().unwrap(),
-            hour_beginning: Zoned::new(
+            hour_beginning: ZonedDateTime::new(
                 Timestamp::from_microsecond(micro).unwrap(),
                 ISONE.tz.clone(),
             ),
@@ -295,7 +295,7 @@ ORDER BY HourBeginning, Price;
         Ok(EnergyOffer {
             masked_asset_id: row.get(0).unwrap(),
             unit_status: unit_status.parse::<UnitStatus>().unwrap(),
-            hour_beginning: Zoned::new(
+            hour_beginning: ZonedDateTime::new(
                 Timestamp::from_microsecond(micro).unwrap(),
                 ISONE.tz.clone(),
             ),

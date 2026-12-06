@@ -7,7 +7,7 @@ use bust::{
     utils::{lib_duckdb::open_with_retry, send_email::send_email},
 };
 use clap::Parser;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use log::info;
 
 #[derive(Parser, Debug)]
@@ -54,7 +54,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .filter_level(log::LevelFilter::Info)
         .init();
     dotenvy::from_path(Path::new(format!(".env/{}.env", args.env).as_str())).unwrap();
-    let asof = Zoned::now().date().tomorrow()?;
+    let asof = ZonedDateTime::now().date().tomorrow()?;
 
     // check if the DALMP file for the asof date has been published
     // if not, sleep for 10 minutes and check again, until it is published

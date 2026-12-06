@@ -1,6 +1,6 @@
 use flate2::read::GzDecoder;
 use jiff::tz::{self, TimeZone};
-use jiff::{civil::*, Zoned};
+use jiff::{civil::*, ZonedDateTime};
 use log::{error, info};
 use quick_xml::de::from_str;
 use rust_decimal::Decimal;
@@ -57,9 +57,9 @@ impl IesoVGForecastSummaryArchive {
 
         let doc: Document = from_str(&buffer)?;
         let mut rows: Vec<Row> = Vec::new();
-        let forecast_timestamp: Zoned =
+        let forecast_timestamp: ZonedDateTime =
             format!("{}-05:00[-05:00]", doc.doc_body.forecast_timestamp)
-                .parse::<Zoned>()
+                .parse::<ZonedDateTime>()
                 .unwrap();
         for od in doc.doc_body.organization_data {
             let organization = od.organization_type;
@@ -78,7 +78,7 @@ impl IesoVGForecastSummaryArchive {
                                 zone: zone.clone(),
                                 hour_beginning: delivery_date
                                     .at(hd.forecast_hour - 1, 0, 0, 0)
-                                    .to_zoned(TimeZone::fixed(tz::offset(-5)))?,
+                                    .to_zoned_datetime(TimeZone::fixed(tz::offset(-5)))?,
                                 mw: Decimal::from_str(&hd.mw_output)?,
                             });
                         }
@@ -110,7 +110,7 @@ impl IesoVGForecastSummaryArchive {
             "mw",
         ])?;
 
-        let last = Zoned::now().date().yesterday()?;
+        let last = ZonedDateTime::now().date().yesterday()?;
         for day in month.days() {
             if day > last {
                 continue;
@@ -297,11 +297,11 @@ struct ForecastInterval {
 
 #[derive(Debug, Deserialize, Serialize, PartialEq)]
 pub struct Row {
-    pub forecast_timestamp: Zoned,
+    pub forecast_timestamp: ZonedDateTime,
     pub organization: String,
     pub fuel_type: String,
     pub zone: String,
-    pub hour_beginning: Zoned,
+    pub hour_beginning: ZonedDateTime,
     pub mw: Decimal,
 }
 

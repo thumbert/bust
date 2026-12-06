@@ -1,16 +1,16 @@
-use jiff::{civil::Date, Zoned};
+use jiff::{civil::Date, ZonedDateTime};
 use std::cmp::Ordering::*;
 use std::error::Error;
 
 /// Check if the Day-Ahead LMP file (DALMP) for the given date has been published 
 /// on the public isone website.
 pub fn is_dalmp_published(date: Date) -> Result<bool, Box<dyn Error>> {
-    let tomorrow = Zoned::now().date().tomorrow()?;
+    let tomorrow = ZonedDateTime::now().date().tomorrow()?;
     match date.cmp(&tomorrow) {
         std::cmp::Ordering::Less => Ok(true),
         std::cmp::Ordering::Greater => Ok(false),
         std::cmp::Ordering::Equal => {
-            if Zoned::now().hour() < 12 {
+            if ZonedDateTime::now().hour() < 12 {
                 return Ok(false);
             }
             let url = "https://www.iso-ne.com/isoexpress/web/reports/pricing/-/tree/lmps-da-hourly";
@@ -22,7 +22,7 @@ pub fn is_dalmp_published(date: Date) -> Result<bool, Box<dyn Error>> {
 }
 
 pub fn is_rtlmp_published(date: Date) -> Result<bool, Box<dyn Error>> {
-    let today = Zoned::now().date();
+    let today = ZonedDateTime::now().date();
     if (today - date).get_days() > 7 {
         return Ok(true);
     }

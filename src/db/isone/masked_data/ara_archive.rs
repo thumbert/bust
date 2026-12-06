@@ -12,7 +12,7 @@ use rust_decimal::Decimal;
 use std::str::FromStr;
 
 use jiff::civil::date;
-use jiff::{ToSpan, Zoned};
+use jiff::{ToSpan, ZonedDateTime};
 use log::{error, info};
 use std::error::Error;
 use std::fmt;
@@ -21,7 +21,7 @@ use std::process::Command;
 
 use crate::db::isone::lib_isoexpress;
 
-pub struct CapabilityYear(Zoned);
+pub struct CapabilityYear(ZonedDateTime);
 
 impl CapabilityYear {
     pub fn with_start_year(year: i16) -> Self {
@@ -29,11 +29,11 @@ impl CapabilityYear {
         Self(zoned.unwrap())
     }
 
-    pub fn start(&self) -> &Zoned {
+    pub fn start(&self) -> &ZonedDateTime {
         &self.0
     }
 
-    pub fn end(&self) -> Zoned {
+    pub fn end(&self) -> ZonedDateTime {
         self.0.saturating_add(1.year())
     }
 

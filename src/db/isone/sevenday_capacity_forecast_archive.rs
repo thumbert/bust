@@ -13,7 +13,7 @@ use url::form_urlencoded;
 
 use jiff::Timestamp;
 use jiff::{civil::Date, ToSpan};
-use jiff::{tz::TimeZone, Zoned};
+use jiff::{tz::TimeZone, ZonedDateTime};
 
 use crate::interval::month::Month;
 
@@ -273,7 +273,7 @@ ORDER BY for_day, day_index;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Record {
-    pub creation_time: Zoned,
+    pub creation_time: ZonedDateTime,
     pub for_day: Date,
     pub day_index: u8,
     pub cso_mw: Option<i32>,
@@ -1067,7 +1067,7 @@ LIMIT {};",
     let mut stmt = conn.prepare(&query)?;
     let rows = stmt.query_map([], |row| {
         let _micros0: i64 = row.get::<usize, i64>(0)?;
-        let creation_time = Zoned::new(
+        let creation_time = ZonedDateTime::new(
             Timestamp::from_microsecond(_micros0).unwrap(),
             TimeZone::get("America/New_York").unwrap(),
         );
@@ -1133,9 +1133,9 @@ LIMIT {};",
 
 #[derive(Debug, Default, Deserialize)]
 pub struct QueryFilter {
-    pub creation_time: Option<Zoned>,
-    pub creation_time_gte: Option<Zoned>,
-    pub creation_time_lt: Option<Zoned>,
+    pub creation_time: Option<ZonedDateTime>,
+    pub creation_time_gte: Option<ZonedDateTime>,
+    pub creation_time_lt: Option<ZonedDateTime>,
     pub for_day: Option<Date>,
     pub for_day_in: Option<Vec<Date>>,
     pub for_day_gte: Option<Date>,
@@ -1618,17 +1618,17 @@ impl QueryFilterBuilder {
         self.inner
     }
 
-    pub fn creation_time(mut self, value: Zoned) -> Self {
+    pub fn creation_time(mut self, value: ZonedDateTime) -> Self {
         self.inner.creation_time = Some(value);
         self
     }
 
-    pub fn creation_time_gte(mut self, value: Zoned) -> Self {
+    pub fn creation_time_gte(mut self, value: ZonedDateTime) -> Self {
         self.inner.creation_time_gte = Some(value);
         self
     }
 
-    pub fn creation_time_lt(mut self, value: Zoned) -> Self {
+    pub fn creation_time_lt(mut self, value: ZonedDateTime) -> Self {
         self.inner.creation_time_lt = Some(value);
         self
     }

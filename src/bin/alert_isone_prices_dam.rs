@@ -10,7 +10,7 @@ use bust::{
 };
 use clap::Parser;
 use duckdb::AccessMode;
-use jiff::{civil::Date, Zoned};
+use jiff::{civil::Date, ZonedDateTime};
 use log::info;
 use rust_decimal::prelude::ToPrimitive;
 use rust_decimal_macros::dec;
@@ -80,7 +80,7 @@ async fn send_email_alert(changes: Vec<Row>) -> Result<(), Box<dyn Error>> {
     let html = make_content(changes)?;
     info!("Generated email content: {:?}", html);
 
-    let for_date = Zoned::now().date().tomorrow()?;
+    let for_date = ZonedDateTime::now().date().tomorrow()?;
     let response = send_email(
         env::var("EMAIL_FROM").unwrap(),
         vec![env::var("EMAIL_WORK").unwrap()],
@@ -138,7 +138,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     dotenvy::from_path(Path::new(format!(".env/{}.env", args.env).as_str())).unwrap();
 
     info!("Checking for negative DA LMP prices at the ISONE load zones for tomorrow...");
-    let data = get_data(Zoned::now().date().tomorrow()?)?;
+    let data = get_data(ZonedDateTime::now().date().tomorrow()?)?;
     if data.is_empty() {
         info!("No data found in the DB for tomorrow, exiting...");
         return Ok(());

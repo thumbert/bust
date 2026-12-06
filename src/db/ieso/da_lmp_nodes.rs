@@ -1,7 +1,7 @@
 use csv::ReaderBuilder;
 use flate2::read::GzDecoder;
 use jiff::tz::{self, TimeZone};
-use jiff::{civil::*, Zoned};
+use jiff::{civil::*, ZonedDateTime};
 use log::{error, info};
 use rust_decimal::Decimal;
 use std::error::Error;
@@ -72,7 +72,7 @@ impl IesoDaLmpNodalArchive {
             let hour: i8 = record.get(0).unwrap().parse()?;
             let begin_hour = date
                 .at(hour - 1, 0, 0, 0)
-                .to_zoned(TimeZone::fixed(tz::offset(-5)))?;
+                .to_zoned_datetime(TimeZone::fixed(tz::offset(-5)))?;
             let location_name = record.get(1).unwrap_or_default().to_string();
             let lmp = Decimal::from_str(record.get(2).unwrap())?;
             let mcc = Decimal::from_str(record.get(3).unwrap())?;
@@ -170,7 +170,7 @@ ORDER BY hour_beginning, location_name;
 #[derive(Debug, Deserialize, Serialize)]
 pub struct Row {
     pub location_name: String,
-    pub begin_hour: Zoned,
+    pub begin_hour: ZonedDateTime,
     pub lmp: Decimal,
     pub mcc: Decimal,
     pub mcl: Decimal,

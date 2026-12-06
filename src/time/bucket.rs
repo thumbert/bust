@@ -3,7 +3,7 @@ use rayon::prelude::*;
 use std::fmt::{self};
 use std::str::FromStr;
 
-use jiff::{civil::Weekday, tz::TimeZone, Zoned};
+use jiff::{civil::Weekday, tz::TimeZone, ZonedDateTime};
 use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::interval::{hour_tz::HourTz, interval_base::IntervalTzLike, term_tz::TermTz};
@@ -11,7 +11,7 @@ use crate::time::calendar::{HolidayTrait, NERC_CALENDAR};
 
 pub trait BucketLike {
     fn name(&self) -> &'static str;
-    fn contains(&self, datetime: &Zoned) -> bool;
+    fn contains(&self, datetime: &ZonedDateTime) -> bool;
     fn count_hours<K: IntervalTzLike>(&self, term: &K) -> i32;
     fn timezone(&self) -> TimeZone;
 }
@@ -107,7 +107,7 @@ impl BucketLike for Bucket {
         }
     }
 
-    fn contains(&self, zoned: &Zoned) -> bool {
+    fn contains(&self, zoned: &ZonedDateTime) -> bool {
         match self {
             Bucket::Atc => true,
             Bucket::B5x16 => contains_5x16(zoned),
@@ -188,7 +188,7 @@ pub fn count_hours(pairs: Vec<(Bucket, TermTz)>) -> Result<Vec<(Bucket, TermTz, 
         .collect()
 }
 
-fn contains_5x16(dt: &Zoned) -> bool {
+fn contains_5x16(dt: &ZonedDateTime) -> bool {
     if dt.weekday() == Weekday::Saturday || dt.weekday() == Weekday::Sunday {
         return false;
     }
@@ -199,7 +199,7 @@ fn contains_5x16(dt: &Zoned) -> bool {
     }
 }
 
-fn contains_2x16h(dt: &Zoned) -> bool {
+fn contains_2x16h(dt: &ZonedDateTime) -> bool {
     if dt.hour() < 7 || dt.hour() == 23 {
         return false;
     }
@@ -210,16 +210,16 @@ fn contains_2x16h(dt: &Zoned) -> bool {
     }
 }
 
-fn contains_7x8(dt: &Zoned) -> bool {
+fn contains_7x8(dt: &ZonedDateTime) -> bool {
     dt.hour() < 7 || dt.hour() == 23
 }
 
-fn contains_7x16(dt: &Zoned) -> bool {
+fn contains_7x16(dt: &ZonedDateTime) -> bool {
     dt.hour() >= 7 && dt.hour() < 23
 }
 
 /// Caiso Peak bucket.  Weekdays 6am-10pm, excluding NERC holidays.
-fn contains_caiso_6x16(dt: &Zoned) -> bool {
+fn contains_caiso_6x16(dt: &ZonedDateTime) -> bool {
     if dt.weekday() == Weekday::Sunday {
         return false;
     }
@@ -230,7 +230,7 @@ fn contains_caiso_6x16(dt: &Zoned) -> bool {
     }
 }
 
-fn contains_caiso_1x16h(dt: &Zoned) -> bool {
+fn contains_caiso_1x16h(dt: &ZonedDateTime) -> bool {
     if dt.hour() < 6 || dt.hour() > 21 {
         return false;
     }
@@ -241,7 +241,7 @@ fn contains_caiso_1x16h(dt: &Zoned) -> bool {
     }
 }
 
-fn contains_caiso_7x8(dt: &Zoned) -> bool {
+fn contains_caiso_7x8(dt: &ZonedDateTime) -> bool {
     dt.hour() < 6 || dt.hour() > 21
 }
 

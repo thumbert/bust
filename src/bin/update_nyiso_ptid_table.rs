@@ -7,7 +7,7 @@ use bust::{
 };
 use clap::Parser;
 use duckdb::{AccessMode, Config, Connection};
-use jiff::{ToSpan, Zoned};
+use jiff::{ToSpan, ZonedDateTime};
 use log::info;
 
 #[derive(Parser, Debug)]
@@ -88,7 +88,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .filter_level(log::LevelFilter::Info)
         .init();
 
-    let asof = Zoned::now().date();
+    let asof = ZonedDateTime::now().date();
     let archive = ProdDb::nyiso_ptid_table();
     tokio::task::block_in_place(|| -> Result<(), Box<dyn Error>> {
         archive.download_file()?;

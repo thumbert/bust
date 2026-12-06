@@ -3,7 +3,7 @@ use std::{error::Error, fs};
 use crate::interval::month::month;
 
 use duckdb::{params, Connection};
-use jiff::{civil::Date, Timestamp, Zoned};
+use jiff::{civil::Date, Timestamp, ZonedDateTime};
 use log::{error, info};
 use serde::{Deserialize, Serialize};
 
@@ -15,7 +15,7 @@ pub struct RowTab3 {
     pub account_id: usize,
     pub report_date: Date,
     pub version: Timestamp,
-    pub hour_beginning: Zoned,
+    pub hour_beginning: ZonedDateTime,
     pub asset_id: u32,
     pub asset_name: String,
     pub subaccount_id: Option<String>,
@@ -220,7 +220,7 @@ impl MisArchive for SrRsvstl2Archive {
 mod tests {
     use std::error::Error;
 
-    use jiff::{civil::date, Zoned};
+    use jiff::{civil::date, ZonedDateTime};
 
     use crate::db::{isone::mis::lib_mis::*, prod_db::ProdDb};
 
@@ -243,7 +243,7 @@ mod tests {
     fn months_test() -> Result<(), Box<dyn Error>> {
         let archive = ProdDb::sr_rsvstl2();
         let months = archive.get_months();
-        if Zoned::now().date() > date(2025, 3, 1) {
+        if ZonedDateTime::now().date() > date(2025, 3, 1) {
             assert!(!months.is_empty())
         }
         Ok(())

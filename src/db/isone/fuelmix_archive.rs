@@ -1,5 +1,5 @@
 use jiff::civil::Date;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use log::{error, info};
 use std::error::Error;
 use std::path::Path;
@@ -111,7 +111,7 @@ ORDER BY timestamp, fuel_category;
 
     /// Look for missing days.  Does not download current day.
     pub fn download_missing_days(&self, month: Month) -> Result<(), Box<dyn Error>> {
-        let last = Zoned::now().date();
+        let last = ZonedDateTime::now().date();
         for day in month.days() {
             if day >= last {
                 // incomplete day, don't download
@@ -131,7 +131,7 @@ ORDER BY timestamp, fuel_category;
 #[cfg(test)]
 mod tests {
 
-    use jiff::{Zoned, civil::date};
+    use jiff::{ZonedDateTime, civil::date};
     use log::info;
     use std::{error::Error, path::Path};
 
@@ -152,7 +152,7 @@ mod tests {
             archive.download_missing_days(month)?;
             for day in month.days() {
                 info!("  updating day {}", day);
-                if day >= Zoned::now().date()  {
+                if day >= ZonedDateTime::now().date()  {
                     // incomplete day, don't update
                     continue;
                 }

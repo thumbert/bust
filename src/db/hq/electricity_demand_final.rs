@@ -2,7 +2,7 @@
 // https://donnees.hydroquebec.com/explore/dataset/historique-demande-electricite-quebec/information/
 
 use jiff::civil::*;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use log::error;
 use log::info;
 use rust_decimal::Decimal;
@@ -24,7 +24,7 @@ pub struct HqFinalizedTotalDemandArchive {
 
 #[derive(Debug, Serialize)]
 pub struct Row {
-    pub zoned: Zoned,
+    pub zoned: ZonedDateTime,
     pub value: Decimal,
 }
 

@@ -3,7 +3,7 @@ use duckdb::AccessMode;
 use serde::Deserialize;
 use std::time::Duration;
 
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use rust_decimal::Decimal;
 
 use crate::db::hq::electricity_demand::*;
@@ -45,9 +45,9 @@ pub async fn get_data_api(
 
 #[derive(Debug, Deserialize)]
 struct ApiQuery {
-    pub start_15min: Option<Zoned>,
-    pub start_15min_gte: Option<Zoned>,
-    pub start_15min_lt: Option<Zoned>,
+    pub start_15min: Option<ZonedDateTime>,
+    pub start_15min_gte: Option<ZonedDateTime>,
+    pub start_15min_lt: Option<ZonedDateTime>,
     pub value: Option<Decimal>,
     pub value_in: Option<String>,
     pub value_gte: Option<Decimal>,

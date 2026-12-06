@@ -3,7 +3,7 @@ use std::{error::Error, str::FromStr};
 use jiff::{
     civil::{date, Date},
     tz::TimeZone,
-    ToSpan, Zoned,
+    ToSpan, ZonedDateTime,
 };
 use serde::{Deserialize, Serialize};
 
@@ -14,7 +14,7 @@ use crate::interval::{
 
 /// A date with an associated time zone.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct DateTz(Zoned);
+pub struct DateTz(ZonedDateTime);
 
 impl PartialOrd for DateTz {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
@@ -23,7 +23,7 @@ impl PartialOrd for DateTz {
 }
 
 impl DateTz {
-    pub fn containing(zoned: &Zoned) -> Self {
+    pub fn containing(zoned: &ZonedDateTime) -> Self {
         DateTz(zoned.start_of_day().unwrap())
     }
 
@@ -83,10 +83,10 @@ impl DateTz {
 }
 
 impl IntervalTzLike for DateTz {
-    fn start(&self) -> Zoned {
+    fn start(&self) -> ZonedDateTime {
         self.0.clone()
     }
-    fn end(&self) -> Zoned {
+    fn end(&self) -> ZonedDateTime {
         self.0.saturating_add(1.day())
     }
 }

@@ -1,10 +1,10 @@
 use std::time::Instant;
 
-use jiff::{ToSpan, Zoned};
+use jiff::{ToSpan, ZonedDateTime};
 
 fn main() {
     let mut dt = "2000-01-01T00:00:00-05:00[America/New_York]"
-        .parse::<Zoned>()
+        .parse::<ZonedDateTime>()
         .unwrap();
     let mut count = 0;
 

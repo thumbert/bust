@@ -5,7 +5,7 @@ use bust::{
     interval::month::month,
 };
 use clap::Parser;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use log::info;
 
 #[derive(Parser, Debug)]
@@ -24,7 +24,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         .init();
     dotenvy::from_path(Path::new(format!(".env/{}.env", args.env).as_str())).unwrap();
 
-    let today = Zoned::now().date();
+    let today = ZonedDateTime::now().date();
     let current_month = month(today.year(), today.month());
     let previous_month = current_month.previous();
     info!("Updating NYISO zonal uplift for {}", previous_month);

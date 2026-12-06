@@ -2,7 +2,7 @@ use std::{error::Error, path::Path};
 
 use bust::{db::prod_db::ProdDb, interval::month::month};
 use clap::Parser;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use log::info;
 
 #[derive(Parser, Debug)]
@@ -16,7 +16,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         .init();
     dotenvy::from_path(Path::new(".env/test.env")).unwrap();
 
-    let today = Zoned::now().date();
+    let today = ZonedDateTime::now().date();
     // they don't publish the data on Sat/Sun or (likely) holidays.
     if today.weekday().to_monday_one_offset() > 5 {
         info!("Exiting program because today is a weekend.");

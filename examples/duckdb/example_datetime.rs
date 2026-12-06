@@ -4,7 +4,7 @@ use duckdb::{Connection, Result};
 use jiff::{
     civil::{Date, Time},
     tz::TimeZone,
-    Timestamp, ToSpan, Zoned,
+    Timestamp, ToSpan, ZonedDateTime,
 };
 use serde::{
     de::{self, Visitor},
@@ -12,38 +12,38 @@ use serde::{
 };
 use serde_json::json;
 
-fn serialize_zoned_as_offset<S>(z: &Zoned, serializer: S) -> Result<S::Ok, S::Error>
+fn serialize_zoned_as_offset<S>(z: &ZonedDateTime, serializer: S) -> Result<S::Ok, S::Error>
 where
     S: Serializer,
 {
     serializer.serialize_str(&z.strftime("%Y-%m-%d %H:%M:%S%:z").to_string())
 }
 
-// Custom deserialization function for the Zoned field
-fn deserialize_zoned_assume_ny<'de, D>(deserializer: D) -> Result<Zoned, D::Error>
+// Custom deserialization function for the ZonedDateTime field
+fn deserialize_zoned_assume_ny<'de, D>(deserializer: D) -> Result<ZonedDateTime, D::Error>
 where
     D: Deserializer<'de>,
 {
     struct ZonedVisitor;
 
     impl Visitor<'_> for ZonedVisitor {
-        type Value = Zoned;
+        type Value = ZonedDateTime;
 
         fn expecting(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
             formatter.write_str("a timestamp string with or without a zone name")
         }
 
-        fn visit_str<E>(self, v: &str) -> Result<Zoned, E>
+        fn visit_str<E>(self, v: &str) -> Result<ZonedDateTime, E>
         where
             E: de::Error,
         {
             // If string already contains '[America/New_York]' or any [Zone], parse directly
             if v.contains('[') && v.contains(']') {
-                Zoned::strptime("%F %T%:z[%Q]", v).map_err(E::custom)
+                ZonedDateTime::strptime("%F %T%:z[%Q]", v).map_err(E::custom)
             } else {
                 // Otherwise, append the assumed zone
                 let s = format!("{v}[America/New_York]");
-                Zoned::strptime("%F %T%:z[%Q]", &s).map_err(E::custom)
+                ZonedDateTime::strptime("%F %T%:z[%Q]", &s).map_err(E::custom)
             }
         }
     }
@@ -56,7 +56,7 @@ struct Row {
     date: Date,
     version: Option<Timestamp>,
     #[serde(serialize_with = "serialize_zoned_as_offset")]
-    hour_beginning: Zoned,
+    hour_beginning: ZonedDateTime,
     time: Time,
 }
 
@@ -64,12 +64,12 @@ struct Row {
 struct Data {
     #[serde(deserialize_with = "deserialize_zoned_assume_ny")]
     #[allow(dead_code)]
-    hour_beginning: Zoned,
+    hour_beginning: ZonedDateTime,
     #[allow(dead_code)]
     price: f64,
 }
 
-/// A short example of how to deal with jiff Dates, Timestamps, Zoned in DuckDB
+/// A short example of how to deal with jiff Dates, Timestamps, ZonedDateTime in DuckDB
 fn main() -> Result<(), Box<dyn Error>> {
     let conn = Connection::open_in_memory()?;
     conn.execute_batch(
@@ -101,7 +101,7 @@ INSERT INTO test VALUES ('2025-01-01', NULL, '2025-01-01T02:00:00-05:00', '16:30
         Ok(Row {
             date: Date::ZERO.checked_add(n.days()).unwrap(),
             version,
-            hour_beginning: Zoned::new(ts, TimeZone::get("America/New_York").unwrap()),
+            hour_beginning: ZonedDateTime::new(ts, TimeZone::get("America/New_York").unwrap()),
             time,
         })
     })?;

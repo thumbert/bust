@@ -2,7 +2,7 @@ use std::error::Error;
 
 use bust::db::prod_db::ProdDb;
 use bust::interval::month::Month;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 
 fn main() -> Result<(), Box<dyn Error>> {
     env_logger::builder()
@@ -11,8 +11,8 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     let archive = ProdDb::nyiso_transmission_outages_da();
 
-    let today = Zoned::now().date();
-    let mut months = vec![Month::containing(Zoned::now().datetime())];
+    let today = ZonedDateTime::now().date();
+    let mut months = vec![Month::containing(ZonedDateTime::now().datetime())];
     if today.day() <= 5 {
         months.push(months[0].previous());
     }

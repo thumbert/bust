@@ -112,7 +112,7 @@ INSERT INTO ssc BY NAME
 #[cfg(test)]
 mod tests {
 
-    use jiff::{civil::date, ToSpan, Zoned};
+    use jiff::{civil::date, ToSpan, ZonedDateTime};
     use std::{error::Error, path::Path};
 
     use crate::db::prod_db::ProdDb;
@@ -135,7 +135,7 @@ mod tests {
         //     .series(1.day())
         //     .take_while(|e| e <= &date(2024, 12, 31))
         //     .collect();
-        let today = Zoned::now().date();
+        let today = ZonedDateTime::now().date();
         let days: HashSet<Date> = date(2025, 5, 4)
             .series(1.day())
             .take_while(|e| e <= &today)

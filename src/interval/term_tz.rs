@@ -1,6 +1,6 @@
 use std::{fmt, str::FromStr};
 
-use jiff::{civil::date, tz::TimeZone, ToSpan, Zoned};
+use jiff::{civil::date, tz::TimeZone, ToSpan, ZonedDateTime};
 use serde::{Deserialize, Deserializer};
 
 use crate::interval::{
@@ -90,10 +90,10 @@ impl TermTz {
 }
 
 impl IntervalTzLike for TermTz {
-    fn start(&self) -> Zoned {
+    fn start(&self) -> ZonedDateTime {
         self.start_date.start()
     }
-    fn end(&self) -> Zoned {
+    fn end(&self) -> ZonedDateTime {
         self.end_date.end()
     }
 }

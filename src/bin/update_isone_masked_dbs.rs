@@ -2,7 +2,7 @@ use std::{error::Error, path::Path};
 
 use bust::{db::prod_db::ProdDb, interval::month::month};
 use clap::Parser;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use log::info;
 
 #[derive(Parser, Debug)]
@@ -21,7 +21,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         .init();
     dotenvy::from_path(Path::new(".env/test.env")).unwrap();
 
-    let today = Zoned::now().date();
+    let today = ZonedDateTime::now().date();
     let month = month(today.year(), today.month()).add(-4)?;
     info!("Processing month {}", month);
 

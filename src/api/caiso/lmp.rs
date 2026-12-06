@@ -22,7 +22,7 @@ use crate::{
 };
 use duckdb::{AccessMode, Connection, Result};
 use itertools::Itertools;
-use jiff::{civil::Date, Timestamp, ToSpan, Zoned};
+use jiff::{civil::Date, Timestamp, ToSpan, ZonedDateTime};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 
@@ -139,7 +139,7 @@ pub struct RowH {
         serialize_with = "serialize_zoned_as_offset",
         deserialize_with = "deserialize_zoned_assume_la"
     )]
-    pub hour_beginning: Zoned,
+    pub hour_beginning: ZonedDateTime,
     pub name: String,
     pub component: LmpComponent,
     #[serde(with = "rust_decimal::serde::float")]

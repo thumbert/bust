@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use url::form_urlencoded;
 
 use jiff::Timestamp;
-use jiff::{tz::TimeZone, Zoned};
+use jiff::{tz::TimeZone, ZonedDateTime};
 use rust_decimal::Decimal;
 
 use log::error;
@@ -40,7 +40,7 @@ pub struct Record {
         serialize_with = "serialize_zoned_as_offset",
         deserialize_with = "deserialize_zoned_assume_ny"
     )]
-    pub start_15min: Zoned,
+    pub start_15min: ZonedDateTime,
     #[serde(with = "rust_decimal::serde::float")]
     pub value: Decimal,
 }
@@ -231,7 +231,7 @@ LIMIT {};",
     let mut stmt = conn.prepare(&query)?;
     let rows = stmt.query_map([], |row| {
         let _micros0: i64 = row.get::<usize, i64>(0)?;
-        let start_15min = Zoned::new(
+        let start_15min = ZonedDateTime::new(
             Timestamp::from_microsecond(_micros0).unwrap(),
             TimeZone::get("America/New_York").unwrap(),
         );
@@ -244,9 +244,9 @@ LIMIT {};",
 
 #[derive(Debug, Default, Deserialize)]
 pub struct QueryFilter {
-    pub start_15min: Option<Zoned>,
-    pub start_15min_gte: Option<Zoned>,
-    pub start_15min_lt: Option<Zoned>,
+    pub start_15min: Option<ZonedDateTime>,
+    pub start_15min_gte: Option<ZonedDateTime>,
+    pub start_15min_lt: Option<ZonedDateTime>,
     pub value: Option<Decimal>,
     pub value_in: Option<Vec<Decimal>>,
     pub value_gte: Option<Decimal>,
@@ -304,17 +304,17 @@ impl QueryFilterBuilder {
         self.inner
     }
 
-    pub fn start_15min(mut self, value: Zoned) -> Self {
+    pub fn start_15min(mut self, value: ZonedDateTime) -> Self {
         self.inner.start_15min = Some(value);
         self
     }
 
-    pub fn start_15min_gte(mut self, value: Zoned) -> Self {
+    pub fn start_15min_gte(mut self, value: ZonedDateTime) -> Self {
         self.inner.start_15min_gte = Some(value);
         self
     }
 
-    pub fn start_15min_lt(mut self, value: Zoned) -> Self {
+    pub fn start_15min_lt(mut self, value: ZonedDateTime) -> Self {
         self.inner.start_15min_lt = Some(value);
         self
     }

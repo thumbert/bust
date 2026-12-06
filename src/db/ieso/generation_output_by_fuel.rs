@@ -1,6 +1,6 @@
 use flate2::read::GzDecoder;
 use jiff::tz::{self, TimeZone};
-use jiff::{civil::*, Zoned};
+use jiff::{civil::*, ZonedDateTime};
 use log::{error, info};
 use quick_xml::de::from_str;
 use std::error::Error;
@@ -60,7 +60,7 @@ impl IesoGenOutputByFuelArchive {
                     rows.push(Row {
                         begin_hour: delivery_date
                             .at(hd.hour - 1, 0, 0, 0)
-                            .to_zoned(TimeZone::fixed(tz::offset(-5)))?,
+                            .to_zoned_datetime(TimeZone::fixed(tz::offset(-5)))?,
                         output_quality: ft.energy_value.output_quality,
                         fuel_type: ft.fuel,
                         mw: ft.energy_value.output,
@@ -239,7 +239,7 @@ struct EnergyValue {
 
 #[derive(Debug, Deserialize, Serialize, PartialEq)]
 pub struct Row {
-    pub begin_hour: Zoned,
+    pub begin_hour: ZonedDateTime,
     pub fuel_type: String,
     pub output_quality: i8,
     pub mw: Option<usize>,

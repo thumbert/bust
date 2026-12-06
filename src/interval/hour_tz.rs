@@ -1,6 +1,6 @@
 use std::fmt::{self, Formatter};
 
-use jiff::{civil::DateTime, ToSpan, Zoned};
+use jiff::{civil::DateTime, ToSpan, ZonedDateTime};
 
 use crate::interval::interval_base::IntervalTzLike;
 
@@ -11,21 +11,21 @@ pub struct Hour {
 
 #[derive(Debug, Clone, Eq, PartialEq, PartialOrd, Hash)]
 pub struct HourTz {
-    start: Zoned,
+    start: ZonedDateTime,
 }
 
 impl IntervalTzLike for HourTz {
-    fn start(&self) -> Zoned {
+    fn start(&self) -> ZonedDateTime {
         self.start.clone()
     }
-    fn end(&self) -> Zoned {
+    fn end(&self) -> ZonedDateTime {
         self.start.saturating_add(1.hours())
     }
 }
 
 impl HourTz {
     /// Return the hour that contains this datetime.
-    pub fn containing(dt: &Zoned) -> HourTz {
+    pub fn containing(dt: &ZonedDateTime) -> HourTz {
         let start = dt.with().minute(0).second(0).nanosecond(0).build().unwrap();
         HourTz { start }
     }
@@ -55,14 +55,14 @@ impl fmt::Display for HourTz {
 #[cfg(test)]
 mod tests {
 
-    use jiff::Zoned;
+    use jiff::ZonedDateTime;
 
     use crate::interval::hour_tz::HourTz;
 
     #[test]
     fn test_hourtz() {
         let dt = "2022-04-15T03:15:20[America/New_York]"
-            .parse::<Zoned>()
+            .parse::<ZonedDateTime>()
             .unwrap();
         let hour = HourTz::containing(&dt);
         assert_eq!(hour.start.hour(), 3);
@@ -73,7 +73,7 @@ mod tests {
             hour.next(),
             HourTz {
                 start: "2022-04-15T04:00:00[America/New_York]"
-                    .parse::<Zoned>()
+                    .parse::<ZonedDateTime>()
                     .unwrap()
             }
         );

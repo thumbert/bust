@@ -17,7 +17,7 @@ use crate::utils::serde_helpers::*;
 use convert_case::{Case, Casing};
 use jiff::Timestamp;
 use jiff::{civil::Date, ToSpan};
-use jiff::{tz::TimeZone, Zoned};
+use jiff::{tz::TimeZone, ZonedDateTime};
 use rust_decimal::Decimal;
 use std::str::FromStr;
 
@@ -196,7 +196,7 @@ pub struct Record {
         serialize_with = "serialize_zoned_as_offset",
         deserialize_with = "deserialize_zoned_assume_ny"
     )]
-    pub hour_beginning: Zoned,
+    pub hour_beginning: ZonedDateTime,
     #[serde(with = "rust_decimal::serde::float")]
     pub ownership_share: Decimal,
     #[serde(with = "rust_decimal::serde::float")]
@@ -492,7 +492,7 @@ LIMIT {};",
         let reference_id: Option<String> = row.get::<usize, Option<String>>(7)?;
         let asset_id: u32 = row.get::<usize, u32>(8)?;
         let _micros9: i64 = row.get::<usize, i64>(9)?;
-        let hour_beginning = Zoned::new(
+        let hour_beginning = ZonedDateTime::new(
             Timestamp::from_microsecond(_micros9).unwrap(),
             TimeZone::get("America/New_York").unwrap(),
         );

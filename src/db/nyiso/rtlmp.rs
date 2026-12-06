@@ -1,6 +1,6 @@
 // use duckdb::Connection;
 // use itertools::Itertools;
-// use jiff::{civil::*, tz, Timestamp, Zoned};
+// use jiff::{civil::*, tz, Timestamp, ZonedDateTime};
 // use log::{error, info};
 // use reqwest::blocking::get;
 // use rust_decimal::Decimal;
@@ -49,13 +49,13 @@ pub struct NyisoRtlmpArchive {
 //         "#,
 //             query,
 //             start_date
-//                 .to_zoned(tz::TimeZone::get("America/New_York").unwrap())
+//                 .to_zoned_datetime(tz::TimeZone::get("America/New_York").unwrap())
 //                 .unwrap()
 //                 .strftime("%Y-%m-%d %H:%M:%S%:z"),
 //             end_date
 //                 .tomorrow()
 //                 .unwrap()
-//                 .to_zoned(tz::TimeZone::get("America/New_York").unwrap())
+//                 .to_zoned_datetime(tz::TimeZone::get("America/New_York").unwrap())
 //                 .unwrap()
 //                 .strftime("%Y-%m-%d %H:%M:%S%:z"),
 //             match ptids {
@@ -73,7 +73,7 @@ pub struct NyisoRtlmpArchive {
 //             let micro: i64 = row.get(1).unwrap();
 //             let ts = Timestamp::from_second(micro / 1_000_000).unwrap();
 //             Ok(Row {
-//                 hour_beginning: Zoned::new(
+//                 hour_beginning: ZonedDateTime::new(
 //                     ts,
 //                     jiff::tz::TimeZone::get("America/New_York").unwrap(),
 //                 ),

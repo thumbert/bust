@@ -2,7 +2,7 @@ use duckdb::Connection;
 use jiff::civil::*;
 use jiff::Timestamp;
 use jiff::ToSpan;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use log::error;
 use log::info;
 use serde::Deserialize;
@@ -324,7 +324,7 @@ INSERT INTO scheduled_outages
             "http://mis.nyiso.com/public/csv/os/outage-schedule.csv".to_string(),
             false,
             Some("application/json".to_string()),
-            Path::new(&self.filename(&Zoned::now().date())),
+            Path::new(&self.filename(&ZonedDateTime::now().date())),
             true,
         )
         .expect("download failed");

@@ -11,7 +11,7 @@ use url::form_urlencoded;
 
 use crate::utils::serde_helpers::*;
 use jiff::Timestamp;
-use jiff::{tz::TimeZone, Zoned};
+use jiff::{tz::TimeZone, ZonedDateTime};
 use rust_decimal::Decimal;
 
 use crate::interval::month::Month;
@@ -114,7 +114,7 @@ ORDER BY hour_beginning, constraint_name;
 
     /// Look for missing days.  Does not download current day.
     pub fn download_missing_days(&self, month: Month) -> Result<(), Box<dyn Error>> {
-        let last = Zoned::now().date();
+        let last = ZonedDateTime::now().date();
         for day in month.days() {
             if day >= last {
                 // incomplete day, don't download
@@ -137,7 +137,7 @@ pub struct Record {
         serialize_with = "serialize_zoned_as_offset",
         deserialize_with = "deserialize_zoned_assume_ny"
     )]
-    pub hour_beginning: Zoned,
+    pub hour_beginning: ZonedDateTime,
     pub constraint_name: String,
     pub contingency_name: String,
     #[serde(with = "rust_decimal::serde::float")]
@@ -220,7 +220,7 @@ LIMIT {};",
     let mut stmt = conn.prepare(&query)?;
     let rows = stmt.query_map([], |row| {
         let _micros0: i64 = row.get::<usize, i64>(0)?;
-        let hour_beginning = Zoned::new(
+        let hour_beginning = ZonedDateTime::new(
             Timestamp::from_microsecond(_micros0).unwrap(),
             TimeZone::get("America/New_York").unwrap(),
         );
@@ -240,9 +240,9 @@ LIMIT {};",
 
 #[derive(Debug, Default, Deserialize)]
 pub struct QueryFilter {
-    pub hour_beginning: Option<Zoned>,
-    pub hour_beginning_gte: Option<Zoned>,
-    pub hour_beginning_lt: Option<Zoned>,
+    pub hour_beginning: Option<ZonedDateTime>,
+    pub hour_beginning_gte: Option<ZonedDateTime>,
+    pub hour_beginning_lt: Option<ZonedDateTime>,
     pub constraint_name: Option<String>,
     pub constraint_name_like: Option<String>,
     pub constraint_name_in: Option<Vec<String>>,
@@ -296,17 +296,17 @@ impl QueryFilterBuilder {
         self.inner
     }
 
-    pub fn hour_beginning(mut self, value: Zoned) -> Self {
+    pub fn hour_beginning(mut self, value: ZonedDateTime) -> Self {
         self.inner.hour_beginning = Some(value);
         self
     }
 
-    pub fn hour_beginning_gte(mut self, value: Zoned) -> Self {
+    pub fn hour_beginning_gte(mut self, value: ZonedDateTime) -> Self {
         self.inner.hour_beginning_gte = Some(value);
         self
     }
 
-    pub fn hour_beginning_lt(mut self, value: Zoned) -> Self {
+    pub fn hour_beginning_lt(mut self, value: ZonedDateTime) -> Self {
         self.inner.hour_beginning_lt = Some(value);
         self
     }
@@ -363,7 +363,7 @@ WHERE first_appearance = getvariable('asof_date');
 pub fn get_first_appearance(
     conn: &Connection,
     n: u8,
-) -> Result<Vec<(String, Zoned)>, Box<dyn std::error::Error>> {
+) -> Result<Vec<(String, ZonedDateTime)>, Box<dyn std::error::Error>> {
     conn.execute("LOAD icu;", [])?;
     let query = format!(
         r#"
@@ -381,13 +381,13 @@ LIMIT {};
     let rows = stmt.query_map([], |row| {
         let constraint_name: String = row.get::<usize, String>(0)?;
         let _micros1: i64 = row.get::<usize, i64>(1)?;
-        let hour_beginning = Zoned::new(
+        let hour_beginning = ZonedDateTime::new(
             Timestamp::from_microsecond(_micros1).unwrap(),
             TimeZone::get("America/New_York").unwrap(),
         );
         Ok((constraint_name, hour_beginning))
     })?;
-    let results: Vec<(String, Zoned)> = rows.collect::<Result<_, _>>()?;
+    let results: Vec<(String, ZonedDateTime)> = rows.collect::<Result<_, _>>()?;
     Ok(results)
 }
 

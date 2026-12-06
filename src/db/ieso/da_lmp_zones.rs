@@ -1,6 +1,6 @@
 use flate2::read::GzDecoder;
 use jiff::tz::{self, TimeZone};
-use jiff::{civil::*, Zoned};
+use jiff::{civil::*, ZonedDateTime};
 use log::{error, info};
 use quick_xml::de::from_str;
 use rust_decimal::Decimal;
@@ -72,8 +72,8 @@ impl IesoDaLmpZonalArchive {
             "mcl",
         ])?;
 
-        let mut last = Zoned::now().date();
-        if Zoned::now().hour() > 13 {
+        let mut last = ZonedDateTime::now().date();
+        if ZonedDateTime::now().hour() > 13 {
             last = last.tomorrow()?;
         }
         for day in month.days() {
@@ -127,7 +127,7 @@ impl IesoDaLmpZonalArchive {
                 for delivery_hour in component.delivery_hours {
                     let begin_hour = delivery_date
                         .at(delivery_hour.hour - 1, 0, 0, 0)
-                        .to_zoned(TimeZone::fixed(tz::offset(-5)))?;
+                        .to_zoned_datetime(TimeZone::fixed(tz::offset(-5)))?;
                     rows.push(Row2 {
                         location_name: transaction_zone.zone_name.clone(),
                         component: lmp_component.clone(),
@@ -281,7 +281,7 @@ struct DeliveryHour {
 #[derive(Debug, Deserialize, Serialize)]
 pub struct Row {
     pub location_name: String,
-    pub begin_hour: Zoned,
+    pub begin_hour: ZonedDateTime,
     pub lmp: Decimal,
     pub mcc: Decimal,
     pub mcl: Decimal,
@@ -298,7 +298,7 @@ pub enum LmpComponent {
 struct Row2 {
     location_name: String,
     component: LmpComponent,
-    begin_hour: Zoned,
+    begin_hour: ZonedDateTime,
     price: Decimal,
 }
 
@@ -314,7 +314,7 @@ impl std::fmt::Display for Row2 {
 
 /// Transpose the data to have the tree prices in one row.
 fn transpose(data: Vec<Row2>) -> Vec<Row> {
-    let mut groups: HashMap<(String, Zoned), Vec<Row2>> = HashMap::new();
+    let mut groups: HashMap<(String, ZonedDateTime), Vec<Row2>> = HashMap::new();
     for e in data {
         let key = (e.location_name.clone(), e.begin_hour.clone());
         groups.entry(key).or_default().push(e);

@@ -3,7 +3,7 @@ use std::time::Duration;
 use duckdb::{AccessMode, Connection, Result};
 use serde::{Deserialize, Serialize};
 
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 
 use crate::{db::caiso::dalmp_archive::CaisoDaLmpArchive, utils::lib_duckdb::open_with_retry};
 use actix_web::{get, web, HttpResponse, Responder};
@@ -31,7 +31,7 @@ async fn api_get_all(db: web::Data<CaisoDaLmpArchive>) -> impl Responder {
 }
 
 fn get_all(conn: &Connection) -> Result<Vec<Row>> {
-    let yesterday_noon = Zoned::now()
+    let yesterday_noon = ZonedDateTime::now()
         .in_tz("America/Los_Angeles")
         .unwrap()
         .date()

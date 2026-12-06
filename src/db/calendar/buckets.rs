@@ -1,7 +1,7 @@
 use std::{path::Path, process::Command};
 
 use duckdb::Connection;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 
 use crate::{
     time::bucket::{Bucket, BucketLike},
@@ -18,7 +18,7 @@ pub struct BucketsArchive {
 
 #[allow(dead_code)]
 struct Row {
-    hour_beginning: Zoned,
+    hour_beginning: ZonedDateTime,
     b5x16: bool,
     b2x16h: bool,
     b7x8: bool,

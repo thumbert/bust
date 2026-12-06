@@ -3,7 +3,7 @@ use glob::glob;
 use jiff::civil::*;
 use jiff::Timestamp;
 use jiff::ToSpan;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use log::error;
 use log::info;
 use serde::Deserialize;
@@ -36,12 +36,12 @@ pub struct Row {
         serialize_with = "serialize_zoned_as_offset",
         deserialize_with = "deserialize_zoned_assume_ny"
     )]
-    pub outage_start: Zoned,
+    pub outage_start: ZonedDateTime,
     #[serde(
         serialize_with = "serialize_zoned_as_offset",
         deserialize_with = "deserialize_zoned_assume_ny"
     )]
-    pub outage_end: Zoned,
+    pub outage_end: ZonedDateTime,
 }
 
 impl NyisoTransmissionOutagesDaArchive {
@@ -122,8 +122,8 @@ impl NyisoTransmissionOutagesDaArchive {
                 as_of_date: Date::ZERO.checked_add(n.days()).unwrap(),
                 ptid: row.get::<usize, i32>(1)?,
                 equipment_name: row.get::<usize, String>(2)?,
-                outage_start: Zoned::new(start, ISONE.tz.clone()),
-                outage_end: Zoned::new(end, ISONE.tz.clone()),
+                outage_start: ZonedDateTime::new(start, ISONE.tz.clone()),
+                outage_end: ZonedDateTime::new(end, ISONE.tz.clone()),
             })
         })?;
         let rows: Vec<Row> = prices_iter.map(|e| e.unwrap()).collect();

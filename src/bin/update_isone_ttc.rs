@@ -4,7 +4,7 @@ use bust::{
     db::{isone::ttc_archive::*, prod_db::ProdDb},
     interval::{interval_base::DateExt, month::month},
 };
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use log::info;
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -13,7 +13,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         .init();
     dotenvy::from_path(Path::new(".env/prod.env")).unwrap();
     let archive = ProdDb::isone_ttc();
-    let today = Zoned::now().date();
+    let today = ZonedDateTime::now().date();
     let yesterday = today.yesterday()?;
 
     // Only interested in the reports published today and yesterday

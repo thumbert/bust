@@ -1,6 +1,6 @@
 use flate2::read::GzDecoder;
 use jiff::tz::{self, TimeZone};
-use jiff::{civil::*, Zoned};
+use jiff::{civil::*, ZonedDateTime};
 use log::{error, info};
 use quick_xml::de::from_str;
 use rust_decimal::Decimal;
@@ -72,8 +72,8 @@ impl IesoRtLmpAreaArchive {
         let mut wtr = csv::Writer::from_path(&file_out)?;
         wtr.write_record(["interval_beginning", "lmp", "mcc", "mcl"])?;
 
-        let mut last = Zoned::now().date();
-        if Zoned::now().hour() > 13 {
+        let mut last = ZonedDateTime::now().date();
+        if ZonedDateTime::now().hour() > 13 {
             last = last.tomorrow().unwrap();
         }
         for day in month.days() {
@@ -205,7 +205,7 @@ fn parse_xml(buffer: &str) -> Result<Vec<Row>, Box<dyn Error>> {
             }
             let begin_hour = delivery_date
                 .at(delivery_hour - 1, (price.interval - 1) * 5, 0, 0)
-                .to_zoned(TimeZone::fixed(tz::offset(-5)))?;
+                .to_zoned_datetime(TimeZone::fixed(tz::offset(-5)))?;
             Ok(Row {
                 begin_hour,
                 lmp: Decimal::from_str(&price.lmp)?,
@@ -269,7 +269,7 @@ struct ZonalPrice {
 #[derive(Debug, Deserialize, Serialize)]
 pub struct Row {
     /// Beginning of the five-minute interval, in IESO standard time.
-    pub begin_hour: Zoned,
+    pub begin_hour: ZonedDateTime,
     pub lmp: Decimal,
     pub mcc: Decimal,
     pub mcl: Decimal,
@@ -312,7 +312,7 @@ mod tests {
     fn read_file() -> Result<(), Box<dyn Error>> {
         dotenvy::from_path(Path::new(".env/test.env")).unwrap();
         let archive = ProdDb::ieso_rtlmp_area();
-        let hour = &HourTz::containing(&date(2026, 9, 1).to_zoned(IESO.tz.clone()).unwrap());
+        let hour = &HourTz::containing(&date(2026, 9, 1).to_zoned_datetime(IESO.tz.clone()).unwrap());
         let rows = archive.read_file(hour)?;
         println!("Rows: {:?}", rows);
         assert_eq!(rows.len(), 12);

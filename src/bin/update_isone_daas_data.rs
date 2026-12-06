@@ -2,7 +2,7 @@ use std::{error::Error, path::Path};
 
 use bust::{db::prod_db::ProdDb, interval::month::month};
 use clap::Parser;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None)]
@@ -22,7 +22,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     dotenvy::from_path(Path::new(format!(".env/{}.env", args.env).as_str())).unwrap();
 
-    let today = Zoned::now().date();
+    let today = ZonedDateTime::now().date();
     let archive = ProdDb::isone_daas_reserve_data();
     let current_month = month(today.year(), today.month());
     let prev_month = current_month.previous();

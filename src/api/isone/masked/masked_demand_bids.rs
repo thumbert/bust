@@ -10,7 +10,7 @@ use duckdb::{
     Connection, Result,
 };
 use itertools::Itertools;
-use jiff::{civil::Date, Timestamp, ToSpan, Zoned};
+use jiff::{civil::Date, Timestamp, ToSpan, ZonedDateTime};
 use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::{
@@ -204,7 +204,7 @@ pub struct DemandBid {
         serialize_with = "serialize_zoned_as_offset",
         deserialize_with = "deserialize_zoned_assume_ny"
     )]
-    hour_beginning: Zoned,
+    hour_beginning: ZonedDateTime,
     segment: u8,
     quantity: f32,
     price: f32,
@@ -282,7 +282,7 @@ AND HourBeginning < '{}'"#,
             masked_participant_id: row.get(0).unwrap(),
             masked_location_id: row.get(1).unwrap(),
             bid_type: bid_type.parse::<BidType>().unwrap(),
-            hour_beginning: Zoned::new(
+            hour_beginning: ZonedDateTime::new(
                 Timestamp::from_microsecond(micro).unwrap(),
                 ISONE.tz.clone(),
             ),

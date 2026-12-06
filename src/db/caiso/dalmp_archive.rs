@@ -6,7 +6,7 @@ use futures::StreamExt;
 use itertools::Itertools;
 use jiff::civil::Date;
 use jiff::Timestamp;
-use jiff::{tz::TimeZone, Zoned};
+use jiff::{tz::TimeZone, ZonedDateTime};
 use log::{error, info};
 use reqwest::get;
 use rust_decimal::Decimal;
@@ -288,8 +288,8 @@ ORDER BY node_id, hour_beginning;"#;
 
     /// Look for missing days
     pub async fn download_missing_days(&self, month: Month) -> Result<(), Box<dyn Error>> {
-        let mut last = Zoned::now().date();
-        if Zoned::now().hour() > 18 {
+        let mut last = ZonedDateTime::now().date();
+        if ZonedDateTime::now().hour() > 18 {
             last = last.tomorrow()?;
         }
         for day in month.days() {
@@ -310,7 +310,7 @@ ORDER BY node_id, hour_beginning;"#;
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Record {
     pub node_id: String,
-    pub hour_beginning: Zoned,
+    pub hour_beginning: ZonedDateTime,
     #[serde(with = "rust_decimal::serde::float")]
     pub lmp: Decimal,
     #[serde(with = "rust_decimal::serde::float")]
@@ -479,7 +479,7 @@ FROM lmp WHERE 1=1"#,
     let rows = stmt.query_map([], |row| {
         let node_id: String = row.get::<usize, String>(0)?;
         let _micros1: i64 = row.get::<usize, i64>(1)?;
-        let hour_beginning = Zoned::new(
+        let hour_beginning = ZonedDateTime::new(
             Timestamp::from_microsecond(_micros1).unwrap(),
             TimeZone::get("America/Los_Angeles").unwrap(),
         );
@@ -505,9 +505,9 @@ pub struct QueryFilter {
     pub node_id: Option<String>,
     pub node_id_like: Option<String>,
     pub node_id_in: Option<Vec<String>>,
-    pub hour_beginning: Option<Zoned>,
-    pub hour_beginning_gte: Option<Zoned>,
-    pub hour_beginning_lt: Option<Zoned>,
+    pub hour_beginning: Option<ZonedDateTime>,
+    pub hour_beginning_gte: Option<ZonedDateTime>,
+    pub hour_beginning_lt: Option<ZonedDateTime>,
     pub lmp: Option<Decimal>,
     pub lmp_in: Option<Vec<Decimal>>,
     pub lmp_gte: Option<Decimal>,
@@ -553,17 +553,17 @@ impl QueryFilterBuilder {
         self
     }
 
-    pub fn hour_beginning(mut self, value: Zoned) -> Self {
+    pub fn hour_beginning(mut self, value: ZonedDateTime) -> Self {
         self.inner.hour_beginning = Some(value);
         self
     }
 
-    pub fn hour_beginning_gte(mut self, value: Zoned) -> Self {
+    pub fn hour_beginning_gte(mut self, value: ZonedDateTime) -> Self {
         self.inner.hour_beginning_gte = Some(value);
         self
     }
 
-    pub fn hour_beginning_lt(mut self, value: Zoned) -> Self {
+    pub fn hour_beginning_lt(mut self, value: ZonedDateTime) -> Self {
         self.inner.hour_beginning_lt = Some(value);
         self
     }

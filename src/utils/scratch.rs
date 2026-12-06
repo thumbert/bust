@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 
 use convert_case::{Case, Casing};
 use jiff::Timestamp;
-use jiff::{tz::TimeZone, Zoned};
+use jiff::{tz::TimeZone, ZonedDateTime};
 use rust_decimal::Decimal;
 use std::str::FromStr;
 use url::form_urlencoded;
@@ -55,9 +55,9 @@ pub async fn get_data_api(
 
 #[derive(Debug, Deserialize)]
 pub struct ApiQuery {
-    pub hour_beginning: Option<Zoned>,
-    pub hour_beginning_gte: Option<Zoned>,
-    pub hour_beginning_lt: Option<Zoned>,
+    pub hour_beginning: Option<ZonedDateTime>,
+    pub hour_beginning_gte: Option<ZonedDateTime>,
+    pub hour_beginning_lt: Option<ZonedDateTime>,
     pub as_of: Option<Date>,
     pub as_of_in: Option<String>,
     pub as_of_gte: Option<Date>,
@@ -134,7 +134,7 @@ impl ApiQuery {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Record {
-    pub hour_beginning: Zoned,
+    pub hour_beginning: ZonedDateTime,
     pub as_of: Date,
     pub resource_type: ResourceType,
     pub resource_id: i32,
@@ -413,7 +413,7 @@ FROM basic WHERE 1=1"#,
     let mut stmt = conn.prepare(&query)?;
     let rows = stmt.query_map([], |row| {
         let _micros0: i64 = row.get::<usize, i64>(0)?;
-        let hour_beginning = Zoned::new(
+        let hour_beginning = ZonedDateTime::new(
             Timestamp::from_microsecond(_micros0).unwrap(),
             TimeZone::get("America/New_York").unwrap(),
         );
@@ -445,9 +445,9 @@ FROM basic WHERE 1=1"#,
 
 #[derive(Debug, Default, Deserialize)]
 pub struct QueryFilter {
-    pub hour_beginning: Option<Zoned>,
-    pub hour_beginning_gte: Option<Zoned>,
-    pub hour_beginning_lt: Option<Zoned>,
+    pub hour_beginning: Option<ZonedDateTime>,
+    pub hour_beginning_gte: Option<ZonedDateTime>,
+    pub hour_beginning_lt: Option<ZonedDateTime>,
     pub as_of: Option<Date>,
     pub as_of_in: Option<Vec<Date>>,
     pub as_of_gte: Option<Date>,
@@ -599,17 +599,17 @@ impl QueryFilterBuilder {
         self.inner
     }
 
-    pub fn hour_beginning(mut self, value: Zoned) -> Self {
+    pub fn hour_beginning(mut self, value: ZonedDateTime) -> Self {
         self.inner.hour_beginning = Some(value);
         self
     }
 
-    pub fn hour_beginning_gte(mut self, value: Zoned) -> Self {
+    pub fn hour_beginning_gte(mut self, value: ZonedDateTime) -> Self {
         self.inner.hour_beginning_gte = Some(value);
         self
     }
 
-    pub fn hour_beginning_lt(mut self, value: Zoned) -> Self {
+    pub fn hour_beginning_lt(mut self, value: ZonedDateTime) -> Self {
         self.inner.hour_beginning_lt = Some(value);
         self
     }

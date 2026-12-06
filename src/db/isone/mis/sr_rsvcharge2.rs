@@ -3,7 +3,7 @@ use std::{error::Error, fs};
 use crate::interval::month::month;
 
 use duckdb::{params, Connection};
-use jiff::{civil::Date, Timestamp, Zoned};
+use jiff::{civil::Date, Timestamp, ZonedDateTime};
 use log::{error, info};
 use serde::{Deserialize, Serialize};
 
@@ -12,7 +12,7 @@ use super::lib_mis::*;
 // // Reserve zone section
 // #[derive(Debug, Serialize, Deserialize)]
 // pub struct RowTab0 {
-//     pub trading_interval: Zoned,
+//     pub trading_interval: ZonedDateTime,
 //     pub product_type: String,
 //     pub reserve_zone_id: u32,
 //     pub reserve_zone_name: String,
@@ -25,7 +25,7 @@ use super::lib_mis::*;
 //     pub account_id: usize,
 //     pub report_date: Date,
 //     pub version: Timestamp,
-//     pub hour_beginning: Zoned,
+//     pub hour_beginning: ZonedDateTime,
 //     pub load_zone_id: u32,
 //     pub load_zone_name: String,
 //     pub load_zone_rt_load_obligation: f64,
@@ -43,7 +43,7 @@ pub struct RowTab5 {
     pub version: Timestamp,
     pub subaccount_id: Option<String>,
     pub subaccount_name: Option<String>,
-    pub hour_beginning: Zoned,
+    pub hour_beginning: ZonedDateTime,
     pub load_zone_id: u32,
     pub load_zone_name: String,
     pub rt_load_obligation: f64,
@@ -251,7 +251,7 @@ impl MisArchive for SrRsvcharge2Archive {
 mod tests {
     use std::error::Error;
 
-    use jiff::{civil::date, Zoned};
+    use jiff::{civil::date, ZonedDateTime};
 
     use crate::db::{isone::mis::lib_mis::*, prod_db::ProdDb};
 
@@ -275,7 +275,7 @@ mod tests {
     fn months_test() -> Result<(), Box<dyn Error>> {
         let archive = ProdDb::sr_rsvcharge2();
         let months = archive.get_months();
-        if Zoned::now().date() > date(2025, 3, 1) {
+        if ZonedDateTime::now().date() > date(2025, 3, 1) {
             assert!(!months.is_empty())
         }
         Ok(())

@@ -10,7 +10,7 @@ use url::form_urlencoded;
 use crate::utils::serde_helpers::*;
 use convert_case::{Case, Casing};
 use jiff::Timestamp;
-use jiff::{tz::TimeZone, Zoned};
+use jiff::{tz::TimeZone, ZonedDateTime};
 use std::str::FromStr;
 
 use itertools::Itertools;
@@ -174,7 +174,7 @@ pub struct Record {
         serialize_with = "serialize_zoned_as_offset",
         deserialize_with = "deserialize_zoned_assume_ny"
     )]
-    pub hour_beginning: Zoned,
+    pub hour_beginning: ZonedDateTime,
     pub interface_name: String,
     pub flow_direction: FlowDirection,
     pub mw: i64,
@@ -355,7 +355,7 @@ LIMIT {};",
     let mut stmt = conn.prepare(&query)?;
     let rows = stmt.query_map([], |row| {
         let _micros0: i64 = row.get::<usize, i64>(0)?;
-        let hour_beginning = Zoned::new(
+        let hour_beginning = ZonedDateTime::new(
             Timestamp::from_microsecond(_micros0).unwrap(),
             TimeZone::get("America/New_York").unwrap(),
         );
@@ -379,9 +379,9 @@ LIMIT {};",
 
 #[derive(Debug, Default, Deserialize)]
 pub struct QueryFilter {
-    pub hour_beginning: Option<Zoned>,
-    pub hour_beginning_gte: Option<Zoned>,
-    pub hour_beginning_lt: Option<Zoned>,
+    pub hour_beginning: Option<ZonedDateTime>,
+    pub hour_beginning_gte: Option<ZonedDateTime>,
+    pub hour_beginning_lt: Option<ZonedDateTime>,
     pub interface_name: Option<String>,
     pub interface_name_like: Option<String>,
     pub interface_name_in: Option<Vec<String>>,
@@ -469,17 +469,17 @@ impl QueryFilterBuilder {
         self.inner
     }
 
-    pub fn hour_beginning(mut self, value: Zoned) -> Self {
+    pub fn hour_beginning(mut self, value: ZonedDateTime) -> Self {
         self.inner.hour_beginning = Some(value);
         self
     }
 
-    pub fn hour_beginning_gte(mut self, value: Zoned) -> Self {
+    pub fn hour_beginning_gte(mut self, value: ZonedDateTime) -> Self {
         self.inner.hour_beginning_gte = Some(value);
         self
     }
 
-    pub fn hour_beginning_lt(mut self, value: Zoned) -> Self {
+    pub fn hour_beginning_lt(mut self, value: ZonedDateTime) -> Self {
         self.inner.hour_beginning_lt = Some(value);
         self
     }
@@ -532,14 +532,14 @@ impl QueryFilterBuilder {
 
 /// Fetch the (report_date, published_at) tuples from the files on the website.
 #[allow(clippy::type_complexity)]
-pub fn get_ttc_reports_info() -> Result<Vec<(Date, Zoned)>, Box<dyn Error>> {
+pub fn get_ttc_reports_info() -> Result<Vec<(Date, ZonedDateTime)>, Box<dyn Error>> {
     let url = "https://www.iso-ne.com/isoexpress/web/reports/operations/-/tree/ttc-tables";
     let body = reqwest::blocking::get(url)?.text()?;
     parse_ttc_table_entries(&body)
 }
 
 #[allow(clippy::type_complexity)]
-fn parse_ttc_table_entries(html: &str) -> Result<Vec<(Date, Zoned)>, Box<dyn Error>> {
+fn parse_ttc_table_entries(html: &str) -> Result<Vec<(Date, ZonedDateTime)>, Box<dyn Error>> {
     let document = Html::parse_document(html);
     let col2_sel = Selector::parse("td.rpt-col-2").expect("valid selector");
     let col3_sel = Selector::parse("td.rpt-col-3").expect("valid selector");
@@ -567,7 +567,7 @@ fn parse_ttc_table_entries(html: &str) -> Result<Vec<(Date, Zoned)>, Box<dyn Err
         }
         let naive_str = format!("{} {} {}", ts_parts[0], ts_parts[1], ts_parts[2]);
         let naive_dt = DateTime::strptime("%m/%d/%Y %I:%M %p", &naive_str)?;
-        let published_at = naive_dt.to_zoned(tz.clone())?;
+        let published_at = naive_dt.to_zoned_datetime(tz.clone())?;
 
         results.push((report_date, published_at));
     }

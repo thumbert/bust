@@ -2,7 +2,7 @@ use std::{error::Error, path::Path};
 
 use bust::{db::prod_db::ProdDb, interval::month::Month};
 use clap::Parser;
-use jiff::{ToSpan, Zoned};
+use jiff::{ToSpan, ZonedDateTime};
 use log::{error, info};
 
 #[derive(Parser, Debug)]
@@ -23,8 +23,8 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     dotenvy::from_path(Path::new(format!(".env/{}.env", args.env).as_str())).unwrap();
 
-    let mut tomorrow = Zoned::now().date().tomorrow().unwrap();
-    if Zoned::now().hour() < 13 {
+    let mut tomorrow = ZonedDateTime::now().date().tomorrow().unwrap();
+    if ZonedDateTime::now().hour() < 13 {
         tomorrow = tomorrow.checked_sub(1.day())?;
     }
 
@@ -40,7 +40,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             }
         }
     }
-    let mut months = vec![Month::containing(Zoned::now().datetime())];
+    let mut months = vec![Month::containing(ZonedDateTime::now().datetime())];
     if tomorrow.day() < 5 {
         months.push(months.first().unwrap().previous());
     }
@@ -61,7 +61,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             }
         }
     }
-    let mut months = vec![Month::containing(Zoned::now().datetime())];
+    let mut months = vec![Month::containing(ZonedDateTime::now().datetime())];
     if tomorrow.day() < 5 {
         months.push(months.first().unwrap().previous());
     }

@@ -1,6 +1,6 @@
 use flate2::read::GzDecoder;
 use jiff::tz::{self, TimeZone};
-use jiff::{civil::*, Zoned};
+use jiff::{civil::*, ZonedDateTime};
 use log::{error, info};
 use quick_xml::de::from_str;
 use rust_decimal::Decimal;
@@ -67,8 +67,8 @@ impl IesoDaLmpAreaArchive {
         let mut wtr = csv::Writer::from_path(&file_out)?;
         wtr.write_record(["hour_beginning", "lmp", "mcc", "mcl"])?;
 
-        let mut last = Zoned::now().date();
-        if Zoned::now().hour() > 13 {
+        let mut last = ZonedDateTime::now().date();
+        if ZonedDateTime::now().hour() > 13 {
             last = last.tomorrow()?;
         }
         for day in month.days() {
@@ -115,7 +115,7 @@ impl IesoDaLmpAreaArchive {
         for hpc in doc.doc_body.hourly_price_components {
             let begin_hour = delivery_date
                 .at(hpc.hour - 1, 0, 0, 0)
-                .to_zoned(TimeZone::fixed(tz::offset(-5)))?;
+                .to_zoned_datetime(TimeZone::fixed(tz::offset(-5)))?;
             rows.push(Row {
                 begin_hour,
                 lmp: Decimal::from_str(&hpc.lmp)?,
@@ -249,7 +249,7 @@ struct HourlyPriceComponents {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct Row {
-    pub begin_hour: Zoned,
+    pub begin_hour: ZonedDateTime,
     pub lmp: Decimal,
     pub mcc: Decimal,
     pub mcl: Decimal,
