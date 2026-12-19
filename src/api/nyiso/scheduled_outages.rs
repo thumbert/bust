@@ -1,11 +1,12 @@
 use std::time::Duration;
 
-use actix_web::{get, web, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, web};
 
 use crate::{db::nyiso::scheduled_outages::*, utils::lib_duckdb::open_with_retry};
 
 #[get("/nyiso/transmission_outages/scheduled")]
 async fn api_scheduled_outages(
+    _user: crate::api::auth::AuthenticatedUser,
     query: web::Query<QueryOutages>,
     db: web::Data<NyisoScheduledOutagesArchive>,
 ) -> impl Responder {
@@ -40,7 +41,11 @@ mod tests {
             env::var("RUST_SERVER").unwrap(),
         );
         println!("{}", url);
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let vs: Vec<Row> = serde_json::from_str(&response).unwrap();
         assert_eq!(vs.len(), 1);
         Ok(())

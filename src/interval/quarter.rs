@@ -1,8 +1,8 @@
 use jiff::{
-    civil::{self as jc, Date},
     ToSpan,
+    civil::{self as jc, Date},
 };
-use pest::{iterators::Pair, Parser};
+use pest::{Parser, iterators::Pair};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::fmt::Formatter;
 
@@ -41,7 +41,6 @@ impl Quarter {
         Quarter { start_date: start }
     }
 
-    
     pub fn containing(datetime: jc::DateTime) -> Quarter {
         let month = datetime.month();
         let quarter = (month - 1) / 3 + 1;
@@ -49,7 +48,7 @@ impl Quarter {
             start_date: jc::date(datetime.year(), (quarter - 1) * 3 + 1, 1),
         }
     }
-    
+
     pub fn year(&self) -> i16 {
         self.start_date.year()
     }
@@ -57,7 +56,7 @@ impl Quarter {
     pub fn quarter(&self) -> i8 {
         (self.start_date.month() - 1) / 3 + 1
     }
-    
+
     pub fn start(&self) -> jc::DateTime {
         self.start_date.at(0, 0, 0, 0)
     }
@@ -228,13 +227,11 @@ pub fn process_quarter_iso(token: Pair<'_, Rule>) -> Result<Quarter, ParseError>
     }
 }
 
-
-
 #[cfg(test)]
 mod tests {
     use std::error::Error;
 
-    use jiff::civil::{date, DateTime};
+    use jiff::civil::{DateTime, date};
 
     use super::*;
 

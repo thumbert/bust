@@ -1,8 +1,8 @@
 // Hourly data for total electricity demand in Quebec.
 // https://donnees.hydroquebec.com/explore/dataset/historique-demande-electricite-quebec/information/
 
-use jiff::civil::*;
 use jiff::ZonedDateTime;
+use jiff::civil::*;
 use log::error;
 use log::info;
 use rust_decimal::Decimal;
@@ -105,7 +105,11 @@ INSERT INTO total_demand_final
 
     /// New data is published annually! On 15-Sep-2025 only data up to end of 2023 is available.
     pub fn download_file(&self, day: &Date) -> Result<(), Box<dyn Error>> {
-        let url = format!("https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-demande-electricite-quebec/records?where=date%20%3E%3D%20date%27{}%27%20and%20date%20%3C%20date%27{}%27&limit=40", day, day.tomorrow().unwrap());
+        let url = format!(
+            "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/historique-demande-electricite-quebec/records?where=date%20%3E%3D%20date%27{}%27%20and%20date%20%3C%20date%27{}%27&limit=40",
+            day,
+            day.tomorrow().unwrap()
+        );
         let resp = reqwest::blocking::get(url).expect("request failed");
         let body = resp.text().expect("body invalid");
         let path = &self.filename(day);

@@ -1,7 +1,7 @@
 use duckdb::Connection;
 use flate2::read::GzDecoder;
 use itertools::Itertools;
-use jiff::{civil::*, ToSpan};
+use jiff::{ToSpan, civil::*};
 use std::env;
 // use log::{error, info};
 use std::error::Error;

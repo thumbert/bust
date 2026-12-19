@@ -1,4 +1,4 @@
-use actix_web::{get, post, web, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, post, web};
 use duckdb::AccessMode;
 use serde::Deserialize;
 use std::time::Duration;
@@ -7,7 +7,10 @@ use crate::db::ui::eod_settlements::views_asof_date::*;
 use crate::utils::lib_duckdb::open_with_retry;
 
 #[get("/ui/eod_settlements/asof_date/users_views")]
-pub async fn get_users_views(data: web::Data<UiEodSettlementsAsOfDateArchive>) -> impl Responder {
+pub async fn get_users_views(
+    _user: crate::api::auth::AuthenticatedUser,
+    data: web::Data<UiEodSettlementsAsOfDateArchive>,
+) -> impl Responder {
     let conn = open_with_retry(
         &data.duckdb_path,
         8,
@@ -38,6 +41,7 @@ pub async fn get_users_views(data: web::Data<UiEodSettlementsAsOfDateArchive>) -
 
 #[get("/ui/eod_settlements/asof_date")]
 pub async fn get_data_api(
+    _user: crate::api::auth::AuthenticatedUser,
     query: web::Query<ApiQuery>,
     data: web::Data<UiEodSettlementsAsOfDateArchive>,
 ) -> impl Responder {
@@ -109,6 +113,7 @@ struct UploadRequest {
 
 #[post("/ui/eod_settlements/asof_date")]
 pub async fn post_data_api(
+    _user: crate::api::auth::AuthenticatedUser,
     body: web::Json<UploadRequest>,
     data: web::Data<UiEodSettlementsAsOfDateArchive>,
 ) -> impl Responder {
@@ -145,15 +150,27 @@ pub async fn post_data_api(
 mod api_tests {
     use super::*;
     use crate::db::prod_db::ProdDb;
-    use actix_web::{test, web, App};
+    use actix_web::{App, test, web};
 
     #[actix_web::test]
     async fn test_get_data_api() {
         let data = web::Data::new(ProdDb::ui_eod_settlements_asof_date());
-        let app = test::init_service(App::new().app_data(data.clone()).service(get_data_api)).await;
+        let app = test::init_service(
+            App::new()
+                .app_data(actix_web::web::Data::new(crate::api::auth::test_config()))
+                .app_data(data.clone())
+                .service(get_data_api),
+        )
+        .await;
         let params = QueryFilterBuilder::new().build().to_query_url();
         let uri = format!("/ui/eod_settlements/asof_date?{}&_limit=5", params);
-        let req = test::TestRequest::get().uri(&uri).to_request();
+        let req = test::TestRequest::get()
+            .insert_header((
+                "Authorization",
+                format!("Bearer {}", crate::api::auth::test_token()),
+            ))
+            .uri(&uri)
+            .to_request();
         let resp = test::call_service(&app, req).await;
         assert!(resp.status().is_success());
         let rs: Vec<Record> = test::read_body_json(resp).await;
@@ -163,10 +180,21 @@ mod api_tests {
     #[actix_web::test]
     async fn test_get_users_views() {
         let data = web::Data::new(ProdDb::ui_eod_settlements_asof_date());
-        let app =
-            test::init_service(App::new().app_data(data.clone()).service(get_users_views)).await;
+        let app = test::init_service(
+            App::new()
+                .app_data(actix_web::web::Data::new(crate::api::auth::test_config()))
+                .app_data(data.clone())
+                .service(get_users_views),
+        )
+        .await;
         let uri = "/ui/eod_settlements/asof_date/users_views";
-        let req = test::TestRequest::get().uri(uri).to_request();
+        let req = test::TestRequest::get()
+            .insert_header((
+                "Authorization",
+                format!("Bearer {}", crate::api::auth::test_token()),
+            ))
+            .uri(uri)
+            .to_request();
         let resp = test::call_service(&app, req).await;
         assert!(resp.status().is_success());
         let rs: Vec<(String, String)> = test::read_body_json(resp).await;
@@ -181,6 +209,7 @@ mod api_tests {
         let data = web::Data::new(ProdDb::ui_eod_settlements_asof_date());
         let app = test::init_service(
             App::new()
+                .app_data(actix_web::web::Data::new(crate::api::auth::test_config()))
                 .app_data(data.clone())
                 .service(post_data_api)
                 .service(get_data_api),
@@ -232,6 +261,10 @@ mod api_tests {
         println!("{}", upload_request);
 
         let req = test::TestRequest::post()
+            .insert_header((
+                "Authorization",
+                format!("Bearer {}", crate::api::auth::test_token()),
+            ))
             .uri("/ui/eod_settlements/asof_date")
             .set_json(&upload_request)
             .to_request();
@@ -250,7 +283,13 @@ mod api_tests {
             .build()
             .to_query_url();
         let uri = format!("/ui/eod_settlements/asof_date?{}", filter_url);
-        let req = test::TestRequest::get().uri(&uri).to_request();
+        let req = test::TestRequest::get()
+            .insert_header((
+                "Authorization",
+                format!("Bearer {}", crate::api::auth::test_token()),
+            ))
+            .uri(&uri)
+            .to_request();
         let resp = test::call_service(&app, req).await;
         assert!(resp.status().is_success());
         let rs: Vec<Record> = test::read_body_json(resp).await;
@@ -265,6 +304,10 @@ mod api_tests {
             "records": [],
         });
         let req = test::TestRequest::post()
+            .insert_header((
+                "Authorization",
+                format!("Bearer {}", crate::api::auth::test_token()),
+            ))
             .uri("/ui/eod_settlements/asof_date")
             .set_json(&cleanup)
             .to_request();

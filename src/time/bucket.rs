@@ -3,7 +3,7 @@ use rayon::prelude::*;
 use std::fmt::{self};
 use std::str::FromStr;
 
-use jiff::{civil::Weekday, tz::TimeZone, ZonedDateTime};
+use jiff::{ZonedDateTime, civil::Weekday, tz::TimeZone};
 use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::interval::{hour_tz::HourTz, interval_base::IntervalTzLike, term_tz::TermTz};
@@ -279,7 +279,10 @@ mod tests {
 
     #[test]
     fn test_bucket_5x16() {
-        let term = "Cal 12".parse::<Term>().unwrap().to_zoned_term(ISONE.tz.clone());
+        let term = "Cal 12"
+            .parse::<Term>()
+            .unwrap()
+            .to_zoned_term(ISONE.tz.clone());
         let hours: Vec<i32> = term
             .months()
             .iter()
@@ -290,7 +293,10 @@ mod tests {
             vec![336, 336, 352, 336, 352, 336, 336, 368, 304, 368, 336, 320]
         );
 
-        let term = "Cal 14".parse::<Term>().unwrap().to_zoned_term(ISONE.tz.clone());
+        let term = "Cal 14"
+            .parse::<Term>()
+            .unwrap()
+            .to_zoned_term(ISONE.tz.clone());
         let hours: Vec<i32> = term
             .months()
             .iter()
@@ -301,7 +307,10 @@ mod tests {
             vec![352, 320, 336, 352, 336, 336, 352, 336, 336, 368, 304, 352]
         );
 
-        let term = "Cal 15".parse::<Term>().unwrap().to_zoned_term(ISONE.tz.clone());
+        let term = "Cal 15"
+            .parse::<Term>()
+            .unwrap()
+            .to_zoned_term(ISONE.tz.clone());
         let hours: Vec<i32> = term
             .months()
             .iter()
@@ -315,7 +324,10 @@ mod tests {
 
     #[test]
     fn test_bucket_2x16h() {
-        let term = "Cal 12".parse::<Term>().unwrap().to_zoned_term(ISONE.tz.clone());
+        let term = "Cal 12"
+            .parse::<Term>()
+            .unwrap()
+            .to_zoned_term(ISONE.tz.clone());
         let hours: Vec<i32> = term
             .months()
             .iter()
@@ -326,7 +338,10 @@ mod tests {
             vec![160, 128, 144, 144, 144, 144, 160, 128, 176, 128, 144, 176]
         );
 
-        let term = "Cal 13".parse::<Term>().unwrap().to_zoned_term(ISONE.tz.clone());
+        let term = "Cal 13"
+            .parse::<Term>()
+            .unwrap()
+            .to_zoned_term(ISONE.tz.clone());
         let hours: Vec<i32> = term
             .months()
             .iter()
@@ -340,7 +355,10 @@ mod tests {
 
     #[test]
     fn test_bucket_7x8() {
-        let term = "Cal 12".parse::<Term>().unwrap().to_zoned_term(ISONE.tz.clone());
+        let term = "Cal 12"
+            .parse::<Term>()
+            .unwrap()
+            .to_zoned_term(ISONE.tz.clone());
         let hours: Vec<i32> = term
             .months()
             .iter()
@@ -351,7 +369,10 @@ mod tests {
             vec![248, 232, 247, 240, 248, 240, 248, 248, 240, 248, 241, 248]
         );
 
-        let term = "Cal 13".parse::<Term>().unwrap().to_zoned_term(ISONE.tz.clone());
+        let term = "Cal 13"
+            .parse::<Term>()
+            .unwrap()
+            .to_zoned_term(ISONE.tz.clone());
         let hours: Vec<i32> = term
             .months()
             .iter()
@@ -365,7 +386,10 @@ mod tests {
 
     #[test]
     fn test_bucket_7x16() {
-        let term = "Cal 12".parse::<Term>().unwrap().to_zoned_term(ISONE.tz.clone());
+        let term = "Cal 12"
+            .parse::<Term>()
+            .unwrap()
+            .to_zoned_term(ISONE.tz.clone());
         let hours: Vec<i32> = term
             .months()
             .iter()
@@ -379,7 +403,10 @@ mod tests {
 
     #[test]
     fn test_bucket_offpeak() {
-        let term = "Cal 12".parse::<Term>().unwrap().to_zoned_term(ISONE.tz.clone());
+        let term = "Cal 12"
+            .parse::<Term>()
+            .unwrap()
+            .to_zoned_term(ISONE.tz.clone());
         let hours: Vec<i32> = term
             .months()
             .iter()
@@ -390,7 +417,10 @@ mod tests {
             vec![408, 360, 391, 384, 392, 384, 408, 376, 416, 376, 385, 424]
         );
 
-        let term = "Cal 13".parse::<Term>().unwrap().to_zoned_term(ISONE.tz.clone());
+        let term = "Cal 13"
+            .parse::<Term>()
+            .unwrap()
+            .to_zoned_term(ISONE.tz.clone());
         let hours: Vec<i32> = term
             .months()
             .iter()
@@ -404,7 +434,10 @@ mod tests {
 
     #[test]
     fn test_count_hours() {
-        let cal22 = "Cal 22".parse::<Term>().unwrap().to_zoned_term(ISONE.tz.clone());
+        let cal22 = "Cal 22"
+            .parse::<Term>()
+            .unwrap()
+            .to_zoned_term(ISONE.tz.clone());
         let pairs = vec![
             (Bucket::Atc, cal22.clone()),
             (Bucket::B5x16, cal22.clone()),

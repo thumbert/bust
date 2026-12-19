@@ -2,8 +2,8 @@
 // https://donnees.hydroquebec.com/explore/dataset/demande-electricite-quebec/information/
 // Note the alternative dataset with hourly data:  electricity_demand_other.rs
 
-use jiff::civil::*;
 use jiff::ZonedDateTime;
+use jiff::civil::*;
 use log::error;
 use log::info;
 use rust_decimal::Decimal;

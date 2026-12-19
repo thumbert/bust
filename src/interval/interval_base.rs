@@ -1,7 +1,7 @@
 use jiff::{
+    ToSpan, ZonedDateTime,
     civil::{Date, DateTime},
     tz::TimeZone,
-    ToSpan, ZonedDateTime,
 };
 
 use crate::interval::{date_tz::DateTz, hour_tz::HourTz, month_tz::MonthTz, term_tz::TermTz};

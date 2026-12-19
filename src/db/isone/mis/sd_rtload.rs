@@ -4,8 +4,8 @@ use std::{
     str::FromStr,
 };
 
-use duckdb::{params, Connection};
-use jiff::{civil::Date, Timestamp, ZonedDateTime};
+use duckdb::{Connection, params};
+use jiff::{Timestamp, ZonedDateTime, civil::Date};
 use log::{error, info};
 use serde::{Deserialize, Serialize};
 
@@ -153,7 +153,7 @@ pub struct SdRtloadArchive {
     pub duckdb_path: String,
 }
 
-impl SdRtloadArchive {    
+impl SdRtloadArchive {
     fn filename(&self, tab: u8, info: &MisReportInfo) -> String {
         self.base_dir.to_owned() + "/tmp/" + &format!("tab{}_", tab) + &info.filename_iso()
     }
@@ -280,10 +280,7 @@ impl MisArchive for SdRtloadArchive {
 mod tests {
     use std::{error::Error, str::FromStr};
 
-    use crate::db::{
-        isone::mis::sd_rtload::*,
-        prod_db::ProdDb,
-    };
+    use crate::db::{isone::mis::sd_rtload::*, prod_db::ProdDb};
 
     #[test]
     fn update_tab0_test() -> Result<(), Box<dyn Error>> {

@@ -43,10 +43,7 @@ impl DaasOffersArchive {
     /// Assumes all json.gz file exists for DA and RT.  Skips the day if it doesn't exist.
     ///  
     pub fn update_duckdb(&self, month: &Month) -> Result<(), Box<dyn Error>> {
-        info!(
-            "inserting daily DAAS offers files for month {} ...",
-            month
-        );
+        info!("inserting daily DAAS offers files for month {} ...", month);
 
         let sql = format!(
             r#"

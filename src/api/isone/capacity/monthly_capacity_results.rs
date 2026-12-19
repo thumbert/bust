@@ -1,15 +1,18 @@
 use duckdb::{
-    arrow::array::StringArray, types::EnumType::UInt8, types::ValueRef, AccessMode, Config,
-    Connection, Result,
+    AccessMode, Config, Connection, Result, arrow::array::StringArray, types::EnumType::UInt8,
+    types::ValueRef,
 };
 
-use actix_web::{get, web, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, web};
 use serde::Serialize;
 
 use crate::db::isone::masked_data::mra_archive::IsoneMraBidsOffersArchive;
 
 #[get("/isone/capacity/mra/bids_offers/participant_ids")]
-async fn participant_ids(db: web::Data<IsoneMraBidsOffersArchive>) -> impl Responder {
+async fn participant_ids(
+    _user: crate::api::auth::AuthenticatedUser,
+    db: web::Data<IsoneMraBidsOffersArchive>,
+) -> impl Responder {
     let config = Config::default().access_mode(AccessMode::ReadOnly).unwrap();
     let conn = Connection::open_with_flags(db.duckdb_path.clone(), config).unwrap();
     let ids = get_participant_ids(conn);
@@ -18,6 +21,7 @@ async fn participant_ids(db: web::Data<IsoneMraBidsOffersArchive>) -> impl Respo
 
 #[get("/isone/capacity/mra/results/interface/start/{start}/end/{end}")]
 async fn results_interface(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(String, String)>,
     db: web::Data<IsoneMraBidsOffersArchive>,
 ) -> impl Responder {
@@ -37,6 +41,7 @@ async fn results_interface(
 
 #[get("/isone/capacity/mra/results/zone/start/{start}/end/{end}")]
 async fn results_zone(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(String, String)>,
     db: web::Data<IsoneMraBidsOffersArchive>,
 ) -> impl Responder {

@@ -1,17 +1,17 @@
 use std::{collections::HashMap, time::Duration};
 
-use actix_web::{get, web, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, web};
 
 use duckdb::{
+    AccessMode, Connection, Result, Row,
     arrow::array::StringArray,
     types::{EnumType::UInt8, ValueRef},
-    AccessMode, Connection, Result, Row,
 };
 use itertools::Itertools;
-use jiff::{civil::Date, ToSpan};
+use jiff::{ToSpan, civil::Date};
 use rust_decimal::prelude::ToPrimitive;
 use serde::Deserialize;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::utils::lib_duckdb::open_with_retry;
 
@@ -24,6 +24,7 @@ pub trait EpaEmissionsDbProvider: Send + Sync {
 
 #[get("/epa/hourly_emissions/state/{state}/all_facilities")]
 async fn all_facilities(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(String,)>,
     provider: web::Data<dyn EpaEmissionsDbProvider>,
 ) -> impl Responder {
@@ -43,6 +44,7 @@ async fn all_facilities(
 
 #[get("/epa/hourly_emissions/state/{state}/all_columns")]
 async fn all_columns(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(String,)>,
     provider: web::Data<dyn EpaEmissionsDbProvider>,
 ) -> impl Responder {
@@ -64,6 +66,7 @@ async fn all_columns(
 /// http://127.0.0.1:8111/epa/state/ma/start/2023-01-01/end/2023-01-01?names=Mystic&columns=facility_name|unit_id|date|hour|gross_load_mw
 #[get("/epa/hourly_emissions/state/{state}/start/{start}/end/{end}")]
 async fn api_data(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(String, Date, Date)>,
     query: web::Query<DataQuery>,
     provider: web::Data<dyn EpaEmissionsDbProvider>,
@@ -181,10 +184,12 @@ ORDER BY "facility_name", "unit_id", "date", "hour";
                     Err(_) => json!(Value::Null),
                 },
                 "facility_id" => json!(row.get::<usize, usize>(i)?),
-                "date" => json!(Date::ZERO
-                    .checked_add((719528 + row.get::<usize, i32>(i).unwrap()).days())
-                    .unwrap()
-                    .to_string()),
+                "date" => json!(
+                    Date::ZERO
+                        .checked_add((719528 + row.get::<usize, i32>(i).unwrap()).days())
+                        .unwrap()
+                        .to_string()
+                ),
                 "hour" => json!(row.get::<usize, u8>(i).unwrap()),
                 "gross_load" => match row.get::<usize, u16>(i) {
                     Ok(v) => json!(v),
@@ -357,7 +362,11 @@ mod tests {
             "{}/epa/hourly_emissions/state/ma/all_facilities",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let v: Value = serde_json::from_str(&response).unwrap();
         if let Value::Array(xs) = &v {
             assert!(xs.len() > 30);
@@ -373,7 +382,11 @@ mod tests {
             "{}/epa/hourly_emissions/state/ma/all_columns",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let v: Value = serde_json::from_str(&response).unwrap();
         if let Value::Array(xs) = &v {
             assert_eq!(xs.len(), 32);
@@ -390,7 +403,11 @@ mod tests {
             "{}/epa/hourly_emissions/state/ma/start/2023-01-01/end/2023-01-06?facility_names=Mystic&columns=facility_name|unit_id|date|hour|gross_load&non_null_generation_only=true",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let v: Value = serde_json::from_str(&response).unwrap();
         if let Value::Array(xs) = v {
             // println!("{:?}", xs);

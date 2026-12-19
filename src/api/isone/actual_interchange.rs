@@ -1,15 +1,15 @@
 use std::{fmt, str::FromStr};
 
-use actix_web::{get, web, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, web};
 
 use duckdb::{AccessMode, Config, Connection, Result};
 use itertools::Itertools;
-use jiff::{civil::Date, tz::TimeZone, Timestamp, ToSpan, ZonedDateTime};
+use jiff::{Timestamp, ToSpan, ZonedDateTime, civil::Date, tz::TimeZone};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 
-use crate::utils::serde_helpers::{deserialize_zoned_assume_ny, serialize_zoned_as_offset};
 use crate::db::prod_db::ProdDb;
+use crate::utils::serde_helpers::{deserialize_zoned_assume_ny, serialize_zoned_as_offset};
 
 #[derive(Debug, Deserialize, Serialize, Clone, PartialEq, Copy)]
 pub enum FlowComponent {
@@ -62,6 +62,7 @@ struct Query {
 
 #[get("/isone/actual_interchange/hourly/start/{start}/end/{end}")]
 async fn api_actual_flows(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(Date, Date)>,
     query: web::Query<Query>,
 ) -> impl Responder {
@@ -211,7 +212,11 @@ mod tests {
             "{}/isone/actual_interchange/hourly/start/2025-01-01/end/2025-01-05?ptids=4010,4011",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let vs: Vec<Row> = serde_json::from_str(&response).unwrap();
         println!("{:#?}", vs);
         assert_eq!(vs.len(), 5 * 24 * 2 * 3); // 5 days, 24 hours, 2 ptids, 3 components

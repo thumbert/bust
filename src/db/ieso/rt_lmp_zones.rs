@@ -1,6 +1,6 @@
 use flate2::read::GzDecoder;
 use jiff::tz::{self, TimeZone};
-use jiff::{civil::*, ZonedDateTime};
+use jiff::{ZonedDateTime, civil::*};
 use log::{error, info};
 use quick_xml::de::from_str;
 use rust_decimal::Decimal;
@@ -22,7 +22,7 @@ pub struct IesoRtLmpZonalArchive {
     pub base_dir: String,
     pub duckdb_path: String,
 }
-    
+
 impl IesoRtLmpZonalArchive {
     /// Return the xml filename for the day
     pub fn filename(&self, date: &Date) -> String {

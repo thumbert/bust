@@ -1,10 +1,10 @@
 use std::{env, fs, process::Command};
 
-use actix_web::{get, post, web, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, post, web};
 use serde_json::json;
 
 #[get("/admin/jobs/job-names")]
-async fn api_get_job_names() -> impl Responder {
+async fn api_get_job_names(_user: crate::api::auth::AuthenticatedUser) -> impl Responder {
     let msg = format!(
         "Could not find directory: {}",
         env::var("JOBS_DIR").unwrap()
@@ -24,7 +24,10 @@ async fn api_get_job_names() -> impl Responder {
 }
 
 #[get("/admin/jobs/log/{job_name}")]
-async fn api_get_log(path: web::Path<String>) -> impl Responder {
+async fn api_get_log(
+    _user: crate::api::auth::AuthenticatedUser,
+    path: web::Path<String>,
+) -> impl Responder {
     let name = path.into_inner();
     let log_file = format!(
         "/home/adrian/Documents/jobs/logs/{}.txt",
@@ -36,7 +39,10 @@ async fn api_get_log(path: web::Path<String>) -> impl Responder {
 }
 
 #[post("/admin/jobs/run/{job_name}")]
-async fn api_run_job(path: web::Path<String>) -> impl Responder {
+async fn api_run_job(
+    _user: crate::api::auth::AuthenticatedUser,
+    path: web::Path<String>,
+) -> impl Responder {
     let name = path.into_inner();
     let script_name = format!("/home/adrian/Documents/jobs/{}.sh", name.replace("-", "_"));
     // Launch the process and capture the output
@@ -71,7 +77,11 @@ mod tests {
     fn api_get_job_names() -> Result<(), reqwest::Error> {
         dotenvy::from_path(Path::new(".env/test.env")).unwrap();
         let url = format!("{}/admin/jobs/job-names", env::var("RUST_SERVER").unwrap(),);
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let vs: Vec<String> = serde_json::from_str(&response).unwrap();
         assert!(vs.contains(&"update_isone_prices_da.sh".to_string()));
         Ok(())
@@ -84,7 +94,11 @@ mod tests {
             "{}/admin/jobs/log/update-nrc-generator-status",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         assert!(response.contains("Downloaded file successfully"));
         Ok(())
     }

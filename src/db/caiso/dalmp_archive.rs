@@ -4,9 +4,9 @@
 use duckdb::Connection;
 use futures::StreamExt;
 use itertools::Itertools;
-use jiff::civil::Date;
 use jiff::Timestamp;
-use jiff::{tz::TimeZone, ZonedDateTime};
+use jiff::civil::Date;
+use jiff::{ZonedDateTime, tz::TimeZone};
 use log::{error, info};
 use reqwest::get;
 use rust_decimal::Decimal;
@@ -219,7 +219,10 @@ ORDER BY node_id, hour_beginning;"#;
         let yyyymmdd = date.strftime("%Y%m%d");
         let start = date.at(0, 0, 0, 0).in_tz("America/Los_Angeles")?;
         let start_z = start.in_tz("UTC")?.strftime("%Y%m%dT%H:%M-0000");
-        let url = format!("https://oasis.caiso.com/oasisapi/SingleZip?resultformat=6&queryname=PRC_LMP&version=12&startdatetime={}&enddatetime={}&market_run_id=DAM&grp_type=ALL", start_z, start_z);
+        let url = format!(
+            "https://oasis.caiso.com/oasisapi/SingleZip?resultformat=6&queryname=PRC_LMP&version=12&startdatetime={}&enddatetime={}&market_run_id=DAM&grp_type=ALL",
+            start_z, start_z
+        );
         let resp = get(&url).await?;
         let stream = resp.bytes_stream();
         let mut reader = StreamReader::new(stream.map(|r| r.map_err(std::io::Error::other)));

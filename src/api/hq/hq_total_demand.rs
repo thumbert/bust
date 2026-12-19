@@ -1,4 +1,4 @@
-use actix_web::{get, web, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, web};
 use duckdb::AccessMode;
 use serde::Deserialize;
 use std::time::Duration;
@@ -11,6 +11,7 @@ use crate::utils::lib_duckdb::open_with_retry;
 
 #[get("/hq/total_demand")]
 pub async fn get_data_api(
+    _user: crate::api::auth::AuthenticatedUser,
     query: web::Query<ApiQuery>,
     data: web::Data<HqTotalDemandArchive>,
 ) -> impl Responder {
@@ -77,15 +78,27 @@ mod api_tests {
     use crate::db::prod_db::ProdDb;
 
     use super::*;
-    use actix_web::{test, web, App};
+    use actix_web::{App, test, web};
 
     #[actix_web::test]
     async fn test_get_data_api() {
         let data = web::Data::new(ProdDb::hq_total_demand());
-        let app = test::init_service(App::new().app_data(data.clone()).service(get_data_api)).await;
+        let app = test::init_service(
+            App::new()
+                .app_data(actix_web::web::Data::new(crate::api::auth::test_config()))
+                .app_data(data.clone())
+                .service(get_data_api),
+        )
+        .await;
         let params = QueryFilterBuilder::new().build().to_query_url();
         let uri = format!("/hq/total_demand?{}&_limit=5", params);
-        let req = test::TestRequest::get().uri(&uri).to_request();
+        let req = test::TestRequest::get()
+            .insert_header((
+                "Authorization",
+                format!("Bearer {}", crate::api::auth::test_token()),
+            ))
+            .uri(&uri)
+            .to_request();
         let resp = test::call_service(&app, req).await;
         assert!(resp.status().is_success());
         let rs: Vec<Record> = test::read_body_json(resp).await;

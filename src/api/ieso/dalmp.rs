@@ -1,17 +1,17 @@
-use actix_web::{get, web, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, web};
 
 use duckdb::{
-    types::{FromSql, Value},
     AccessMode, Config, Connection, Result,
+    types::{FromSql, Value},
 };
 use itertools::Itertools;
-use jiff::{civil::Date, Timestamp, ToSpan};
+use jiff::{Timestamp, ToSpan, civil::Date};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize, Serializer};
 
 use crate::{
-    time::bucket::Bucket,
     db::{ieso::da_lmp_nodes::IesoDaLmpNodalArchive, nyiso::dalmp::LmpComponent},
+    time::bucket::Bucket,
 };
 
 #[derive(Debug, Deserialize)]
@@ -29,6 +29,7 @@ struct LmpQuery {
 
 #[get("/ieso/prices/da/hourly/start/{start}/end/{end}")]
 async fn api_hourly_prices(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(Date, Date)>,
     query: web::Query<LmpQuery>,
     db: web::Data<IesoDaLmpNodalArchive>,
@@ -57,6 +58,7 @@ async fn api_hourly_prices(
 // Only ATC bucket currently implemented
 #[get("/ieso/prices/da/daily/bucket/{bucket}/start/{start}/end/{end}")]
 async fn api_daily_prices(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(Bucket, Date, Date)>,
     query: web::Query<LmpQuery>,
     db: web::Data<IesoDaLmpNodalArchive>,
@@ -428,7 +430,11 @@ mod tests {
             "{}/ieso/prices/da/hourly/start/2025-08-31/end/2025-08-31?locations=TORONTO,WEST&components=lmp",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let vs: Vec<Row> = serde_json::from_str(&response).unwrap();
         assert_eq!(vs.len(), 48);
         Ok(())
@@ -442,7 +448,11 @@ mod tests {
             env::var("RUST_SERVER").unwrap(),
         );
         // println!("{}", url);
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let vs: Vec<RowD> = serde_json::from_str(&response).unwrap();
         assert_eq!(vs.len(), 10); // 5 days x 2 locations
         assert_eq!(

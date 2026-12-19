@@ -1,13 +1,12 @@
 use std::collections::HashMap;
 
-use serde::{Serialize, Deserialize};
 use duckdb::Connection;
+use serde::{Deserialize, Serialize};
 use url::form_urlencoded;
 
-use jiff::{civil::Date, ToSpan};
-use std::str::FromStr;
 use convert_case::{Case, Casing};
-
+use jiff::{ToSpan, civil::Date};
+use std::str::FromStr;
 
 #[derive(Clone)]
 pub struct IsonePtidTableArchive {
@@ -15,7 +14,6 @@ pub struct IsonePtidTableArchive {
     pub duckdb_path: String,
 }
 // All the insertion and update operations are done with Dart
-
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Record {
@@ -103,8 +101,13 @@ impl<'de> serde::Deserialize<'de> for NodeType {
     }
 }
 
-pub fn get_data(conn: &Connection,
-query_filter: &QueryFilter,limit: Option<usize>) -> Result<Vec<Record>, Box<dyn std::error::Error>> {   let mut query = String::from(r#"
+pub fn get_data(
+    conn: &Connection,
+    query_filter: &QueryFilter,
+    limit: Option<usize>,
+) -> Result<Vec<Record>, Box<dyn std::error::Error>> {
+    let mut query = String::from(
+        r#"
 SELECT
     node_type,
     ptid,
@@ -119,55 +122,101 @@ SELECT
     dr_reserve_aggregation_zone_id,
     activated_on,
     deactivated_on
-FROM ptid_table WHERE 1=1"#);
+FROM ptid_table WHERE 1=1"#,
+    );
     if let Some(node_type) = &query_filter.node_type {
-        query.push_str(&format!("
-    AND node_type = '{}'", node_type));
+        query.push_str(&format!(
+            "
+    AND node_type = '{}'",
+            node_type
+        ));
     }
     if let Some(node_type_in) = &query_filter.node_type_in {
-        query.push_str(&format!("
-    AND node_type IN ('{}')", node_type_in.iter().map(|v| v.to_string()).collect::<Vec<_>>().join("','")));
+        query.push_str(&format!(
+            "
+    AND node_type IN ('{}')",
+            node_type_in
+                .iter()
+                .map(|v| v.to_string())
+                .collect::<Vec<_>>()
+                .join("','")
+        ));
     }
     if let Some(activated_on) = &query_filter.activated_on {
-        query.push_str(&format!("
-    AND activated_on = '{}'", activated_on));
+        query.push_str(&format!(
+            "
+    AND activated_on = '{}'",
+            activated_on
+        ));
     }
     if let Some(activated_on_in) = &query_filter.activated_on_in {
-        query.push_str(&format!("
-    AND activated_on IN ('{}')", activated_on_in.iter().map(|v| v.to_string()).collect::<Vec<_>>().join("','")));
+        query.push_str(&format!(
+            "
+    AND activated_on IN ('{}')",
+            activated_on_in
+                .iter()
+                .map(|v| v.to_string())
+                .collect::<Vec<_>>()
+                .join("','")
+        ));
     }
     if let Some(activated_on_gte) = &query_filter.activated_on_gte {
-        query.push_str(&format!("
-    AND activated_on >= '{}'", activated_on_gte));
+        query.push_str(&format!(
+            "
+    AND activated_on >= '{}'",
+            activated_on_gte
+        ));
     }
     if let Some(activated_on_lte) = &query_filter.activated_on_lte {
-        query.push_str(&format!("
-    AND activated_on <= '{}'", activated_on_lte));
+        query.push_str(&format!(
+            "
+    AND activated_on <= '{}'",
+            activated_on_lte
+        ));
     }
     if let Some(deactivated_on) = &query_filter.deactivated_on {
-        query.push_str(&format!("
-    AND deactivated_on = '{}'", deactivated_on));
+        query.push_str(&format!(
+            "
+    AND deactivated_on = '{}'",
+            deactivated_on
+        ));
     }
     if let Some(deactivated_on_in) = &query_filter.deactivated_on_in {
-        query.push_str(&format!("
-    AND deactivated_on IN ('{}')", deactivated_on_in.iter().map(|v| v.to_string()).collect::<Vec<_>>().join("','")));
+        query.push_str(&format!(
+            "
+    AND deactivated_on IN ('{}')",
+            deactivated_on_in
+                .iter()
+                .map(|v| v.to_string())
+                .collect::<Vec<_>>()
+                .join("','")
+        ));
     }
     if let Some(deactivated_on_gte) = &query_filter.deactivated_on_gte {
-        query.push_str(&format!("
-    AND deactivated_on >= '{}'", deactivated_on_gte));
+        query.push_str(&format!(
+            "
+    AND deactivated_on >= '{}'",
+            deactivated_on_gte
+        ));
     }
     if let Some(deactivated_on_lte) = &query_filter.deactivated_on_lte {
-        query.push_str(&format!("
-    AND deactivated_on <= '{}'", deactivated_on_lte));
+        query.push_str(&format!(
+            "
+    AND deactivated_on <= '{}'",
+            deactivated_on_lte
+        ));
     }
     match limit {
         Some(l) => {
-            query.push_str(&format!("
-LIMIT {};", l));
-        },
+            query.push_str(&format!(
+                "
+LIMIT {};",
+                l
+            ));
+        }
         None => {
             query.push(';');
-        },
+        }
     }
 
     let mut stmt = conn.prepare(&query)?;
@@ -191,7 +240,7 @@ LIMIT {};", l));
         let activated_on = Date::ZERO + _n11.days();
         let deactivated_on = row
             .get::<usize, Option<i32>>(12)?
-            .map(|n| {Date::ZERO + (719528 + n).days() });
+            .map(|n| Date::ZERO + (719528 + n).days());
         Ok(Record {
             node_type,
             ptid,
@@ -233,14 +282,22 @@ impl QueryFilter {
             params.insert("node_type", value.to_string());
         }
         if let Some(value) = &self.node_type_in {
-            let joined = value.iter().map(|v| v.to_string()).collect::<Vec<_>>().join(",");
+            let joined = value
+                .iter()
+                .map(|v| v.to_string())
+                .collect::<Vec<_>>()
+                .join(",");
             params.insert("node_type_in", joined);
         }
         if let Some(value) = &self.activated_on {
             params.insert("activated_on", value.to_string());
         }
         if let Some(value) = &self.activated_on_in {
-            let joined = value.iter().map(|v| v.to_string()).collect::<Vec<_>>().join(",");
+            let joined = value
+                .iter()
+                .map(|v| v.to_string())
+                .collect::<Vec<_>>()
+                .join(",");
             params.insert("activated_on_in", joined);
         }
         if let Some(value) = &self.activated_on_gte {
@@ -253,7 +310,11 @@ impl QueryFilter {
             params.insert("deactivated_on", value.to_string());
         }
         if let Some(value) = &self.deactivated_on_in {
-            let joined = value.iter().map(|v| v.to_string()).collect::<Vec<_>>().join(",");
+            let joined = value
+                .iter()
+                .map(|v| v.to_string())
+                .collect::<Vec<_>>()
+                .join(",");
             params.insert("deactivated_on_in", joined);
         }
         if let Some(value) = &self.deactivated_on_gte {
@@ -337,10 +398,10 @@ impl QueryFilterBuilder {
 
 #[cfg(test)]
 mod tests {
-    use std::error::Error;
-    use duckdb::{AccessMode, Config, Connection};
-    use crate::db::prod_db::ProdDb;
     use super::*;
+    use crate::db::prod_db::ProdDb;
+    use duckdb::{AccessMode, Config, Connection};
+    use std::error::Error;
 
     #[test]
     fn test_get_data() -> Result<(), Box<dyn Error>> {

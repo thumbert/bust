@@ -5,7 +5,7 @@ use std::{
 };
 
 use bust::db::prod_db::ProdDb;
-use duckdb::{params, Connection};
+use duckdb::{Connection, params};
 use regex::Regex;
 
 fn rebuild_isone_sevenday_solar_forecast() -> Result<(), Box<dyn Error>> {

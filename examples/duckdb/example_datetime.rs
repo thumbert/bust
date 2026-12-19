@@ -2,13 +2,13 @@ use std::{error::Error, fmt};
 
 use duckdb::{Connection, Result};
 use jiff::{
+    Timestamp, ToSpan, ZonedDateTime,
     civil::{Date, Time},
     tz::TimeZone,
-    Timestamp, ToSpan, ZonedDateTime,
 };
 use serde::{
-    de::{self, Visitor},
     Deserialize, Deserializer, Serialize, Serializer,
+    de::{self, Visitor},
 };
 use serde_json::json;
 

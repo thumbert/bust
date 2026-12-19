@@ -1,11 +1,11 @@
 use core::fmt;
 use std::{fmt::Debug, str::FromStr, time::Duration};
 
-use actix_web::{get, web, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, web};
 
 use duckdb::{AccessMode, Config, Connection, Result};
 use itertools::Itertools;
-use jiff::{civil::Date, Timestamp, ToSpan};
+use jiff::{Timestamp, ToSpan, civil::Date};
 use serde::{Deserialize, Serialize};
 
 use crate::{
@@ -20,6 +20,7 @@ struct OffersQuery {
 
 #[get("/nyiso/energy_offers/{market}/start/{start}/end/{end}")]
 async fn api_offers(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(String, String, String)>,
     query: web::Query<OffersQuery>,
     db: web::Data<NyisoEnergyOffersArchive>,
@@ -43,14 +44,16 @@ async fn api_offers(
     let start_date: Date = match path.1.to_string().parse() {
         Ok(v) => v,
         Err(_) => {
-            return HttpResponse::BadRequest().body(format!("Unable to parse {} as a date", path.1))
+            return HttpResponse::BadRequest()
+                .body(format!("Unable to parse {} as a date", path.1));
         }
     };
 
     let end_date: Date = match path.2.to_string().parse() {
         Ok(v) => v,
         Err(_) => {
-            return HttpResponse::BadRequest().body(format!("Unable to parse {} as a date", path.1))
+            return HttpResponse::BadRequest()
+                .body(format!("Unable to parse {} as a date", path.1));
         }
     };
     let asset_ids: Option<Vec<i32>> = query.masked_asset_ids.as_ref().map(|ids| {
@@ -67,6 +70,7 @@ async fn api_offers(
 /// Get DAM or HAM stack for a list of timestamps (seconds from epoch)
 #[get("/nyiso/energy_offers/{market}/stack/timestamps/{timestamps}")]
 async fn api_stack(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(String, String)>,
     db: web::Data<NyisoEnergyOffersArchive>,
 ) -> impl Responder {
@@ -94,7 +98,7 @@ async fn api_stack(
             return HttpResponse::BadRequest().body(format!(
                 "Unable to parse {} to a list of timestamps",
                 path.1
-            ))
+            ));
         }
     };
     match get_stack(&conn, market, timestamps) {
@@ -365,7 +369,7 @@ mod tests {
     use std::{env, path::Path};
 
     use duckdb::{AccessMode, Config, Connection, Result};
-    use jiff::civil::{date, Date};
+    use jiff::civil::{Date, date};
     use serde_json::Value;
 
     use crate::{api::nyiso::energy_offers::*, db::prod_db::ProdDb};
@@ -455,7 +459,11 @@ mod tests {
             env::var("RUST_SERVER").unwrap(),
         );
         println!("{}", url);
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let v: Value = serde_json::from_str(&response).unwrap();
         if let Value::Array(xs) = v {
             assert_eq!(xs.len(), 336);
@@ -471,7 +479,11 @@ mod tests {
             env::var("RUST_SERVER").unwrap(),
         );
         // println!("{}", url);
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let v: Value = serde_json::from_str(&response).unwrap();
         if let Value::Array(xs) = v {
             assert_eq!(xs.len(), 751);

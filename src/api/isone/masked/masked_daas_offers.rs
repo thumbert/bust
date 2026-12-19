@@ -1,13 +1,13 @@
-use actix_web::{get, web, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, web};
 
 use duckdb::{AccessMode, Config, Connection, Result};
 use itertools::Itertools;
-use jiff::{civil::Date, tz::TimeZone, Timestamp, ToSpan, ZonedDateTime};
+use jiff::{Timestamp, ToSpan, ZonedDateTime, civil::Date, tz::TimeZone};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 
-use crate::utils::serde_helpers::{deserialize_zoned_assume_ny, serialize_zoned_as_offset};
 use crate::db::isone::masked_data::daas_offers_archive::DaasOffersArchive;
+use crate::utils::serde_helpers::{deserialize_zoned_assume_ny, serialize_zoned_as_offset};
 
 #[derive(Debug, Deserialize)]
 struct OffersQuery {
@@ -24,6 +24,7 @@ struct OffersQuery {
 
 #[get("/isone/daas_offers/start/{start}/end/{end}")]
 async fn api_offers(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(Date, Date)>,
     query: web::Query<OffersQuery>,
     db: web::Data<DaasOffersArchive>,
@@ -188,7 +189,11 @@ mod tests {
             "{}/isone/daas_offers/start/2025-03-02/end/2025-03-02?masked_asset_ids=98805",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let vs: Vec<DaasOffer> = serde_json::from_str(&response).unwrap();
         assert_eq!(vs.len(), 24);
         Ok(())

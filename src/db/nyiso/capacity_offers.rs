@@ -126,10 +126,7 @@ impl NyisoCapacityOffersArchive {
     }
 
     pub fn update_duckdb(&self, month: &Month) -> Result<(), Box<dyn Error>> {
-        info!(
-            "inserting capacity offer files for the month {} ...",
-            month
-        );
+        info!("inserting capacity offer files for the month {} ...", month);
         let sql = format!(
             r#"
 CREATE TABLE IF NOT EXISTS capacity_offers (

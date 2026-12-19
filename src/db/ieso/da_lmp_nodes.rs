@@ -1,7 +1,7 @@
 use csv::ReaderBuilder;
 use flate2::read::GzDecoder;
 use jiff::tz::{self, TimeZone};
-use jiff::{civil::*, ZonedDateTime};
+use jiff::{ZonedDateTime, civil::*};
 use log::{error, info};
 use rust_decimal::Decimal;
 use std::error::Error;

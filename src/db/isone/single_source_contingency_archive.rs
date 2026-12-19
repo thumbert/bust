@@ -112,7 +112,7 @@ INSERT INTO ssc BY NAME
 #[cfg(test)]
 mod tests {
 
-    use jiff::{civil::date, ToSpan, ZonedDateTime};
+    use jiff::{ToSpan, ZonedDateTime, civil::date};
     use std::{error::Error, path::Path};
 
     use crate::db::prod_db::ProdDb;

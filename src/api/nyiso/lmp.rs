@@ -1,4 +1,4 @@
-use actix_web::{get, web, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, web};
 
 use crate::{
     api::isone::_api_isone_core::Market,
@@ -7,7 +7,7 @@ use crate::{
         nyiso::{dalmp::NyisoDalmpArchive, rtlmp::NyisoRtlmpArchive},
     },
     interval::{
-        month::{month, Month},
+        month::{Month, month},
         month_tz::MonthTz,
     },
     time::bucket::{Bucket, BucketLike},
@@ -15,7 +15,7 @@ use crate::{
 };
 use duckdb::{AccessMode, Config, Connection, Result};
 use itertools::Itertools;
-use jiff::{civil::Date, tz::TimeZone, Timestamp, ToSpan, ZonedDateTime};
+use jiff::{Timestamp, ToSpan, ZonedDateTime, civil::Date, tz::TimeZone};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 
@@ -42,6 +42,7 @@ struct LmpQuery {
 
 #[get("/nyiso/prices/{market}/hourly/start/{start}/end/{end}")]
 async fn api_hourly_prices(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(Market, Date, Date)>,
     query: web::Query<LmpQuery>,
     db: web::Data<(NyisoDalmpArchive, NyisoRtlmpArchive, BucketsArchive)>,
@@ -111,6 +112,7 @@ struct LmpQuery2 {
 
 #[get("/nyiso/prices/{market}/daily/start/{start}/end/{end}")]
 async fn api_daily_prices(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(Market, Date, Date)>,
     query: web::Query<LmpQuery2>,
     db: web::Data<(NyisoDalmpArchive, NyisoRtlmpArchive, BucketsArchive)>,
@@ -159,6 +161,7 @@ async fn api_daily_prices(
 
 #[get("/nyiso/prices/{market}/monthly/start/{start}/end/{end}")]
 async fn api_monthly_prices(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(Market, Month, Month)>,
     query: web::Query<LmpQuery2>,
     db: web::Data<(NyisoDalmpArchive, NyisoRtlmpArchive, BucketsArchive)>,
@@ -744,7 +747,11 @@ mod tests {
             "{}/nyiso/prices/da/hourly/start/2025-01-01/end/2025-01-02?ptids=61758",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let vs: Vec<Row> = serde_json::from_str(&response).unwrap();
         assert_eq!(vs.len(), 24 * 2 * 3); // 24 hours, 2 days, 3 components
         Ok(())
@@ -757,7 +764,11 @@ mod tests {
             "{}/nyiso/prices/da/daily/start/2025-01-01/end/2025-01-05?ptids=61758&buckets=5x16,2x16H&component=mcc",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let vs: Vec<RowD> = serde_json::from_str(&response).unwrap();
         assert_eq!(vs.len(), 5); // 5 days, 1 component
         Ok(())

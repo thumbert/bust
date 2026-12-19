@@ -4,10 +4,10 @@
 use duckdb::Connection;
 use serde::{Deserialize, Serialize};
 
-use jiff::{civil::Date, ToSpan};
-use url::form_urlencoded;
-use std::{collections::HashMap, str::FromStr};
 use convert_case::{Case, Casing};
+use jiff::{ToSpan, civil::Date};
+use std::{collections::HashMap, str::FromStr};
+use url::form_urlencoded;
 
 #[derive(Clone)]
 pub struct IsoneParticipantsArchive {
@@ -281,8 +281,13 @@ impl<'de> serde::Deserialize<'de> for Classification {
     }
 }
 
-pub fn get_data(conn: &Connection, query_filter: &QueryFilter, limit: Option<usize>) -> Result<Vec<Record>, Box<dyn std::error::Error>> {
-   let mut query = String::from(r#"
+pub fn get_data(
+    conn: &Connection,
+    query_filter: &QueryFilter,
+    limit: Option<usize>,
+) -> Result<Vec<Record>, Box<dyn std::error::Error>> {
+    let mut query = String::from(
+        r#"
 SELECT
     as_of,
     id,
@@ -302,23 +307,37 @@ SELECT
     sub_classification,
     has_voting_rights,
     termination_date
-FROM participants WHERE 1=1"#);
+FROM participants WHERE 1=1"#,
+    );
     if let Some(status) = &query_filter.status {
-        query.push_str(&format!("
-    AND status = '{}'", status));
+        query.push_str(&format!(
+            "
+    AND status = '{}'",
+            status
+        ));
     }
     if let Some(status_in) = &query_filter.status_in {
-        query.push_str(&format!("
-    AND status IN ('{}')", status_in.iter().map(|v| v.to_string()).collect::<Vec<_>>().join("','")));
+        query.push_str(&format!(
+            "
+    AND status IN ('{}')",
+            status_in
+                .iter()
+                .map(|v| v.to_string())
+                .collect::<Vec<_>>()
+                .join("','")
+        ));
     }
     match limit {
         Some(l) => {
-            query.push_str(&format!("
-LIMIT {};", l));
-        },
+            query.push_str(&format!(
+                "
+LIMIT {};",
+                l
+            ));
+        }
         None => {
             query.push(';');
-        },
+        }
     }
 
     let mut stmt = conn.prepare(&query)?;
@@ -359,7 +378,7 @@ LIMIT {};", l));
         let has_voting_rights: Option<bool> = row.get::<usize, Option<bool>>(16)?;
         let termination_date = row
             .get::<usize, Option<i32>>(17)?
-            .map(|n| {Date::ZERO + (719528 + n).days() });
+            .map(|n| Date::ZERO + (719528 + n).days());
         Ok(Record {
             as_of,
             id,
@@ -398,7 +417,11 @@ impl QueryFilter {
             params.insert("status", value.to_string());
         }
         if let Some(value) = &self.status_in {
-            let joined = value.iter().map(|v| v.to_string()).collect::<Vec<_>>().join(",");
+            let joined = value
+                .iter()
+                .map(|v| v.to_string())
+                .collect::<Vec<_>>()
+                .join(",");
             params.insert("status_in", joined);
         }
         form_urlencoded::Serializer::new(String::new())
@@ -433,7 +456,6 @@ impl QueryFilterBuilder {
         self
     }
 }
-
 
 #[cfg(test)]
 mod tests {

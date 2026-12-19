@@ -4,10 +4,10 @@ use duckdb::Connection;
 use jiff::ZonedDateTime;
 
 use crate::{
-    time::bucket::{Bucket, BucketLike},
     db::prod_db::ProdDb,
     elec::iso::ISONE,
     interval::{interval_base::IntervalTzLike, term::Term},
+    time::bucket::{Bucket, BucketLike},
 };
 
 #[derive(Clone)]

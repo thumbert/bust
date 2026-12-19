@@ -6,10 +6,11 @@ use rust_decimal::Decimal;
 use serde::Deserialize;
 
 use crate::{db::caiso::public_bids_archive::*, utils::lib_duckdb::open_with_retry};
-use actix_web::{get, web, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, web};
 
 #[get("/caiso/public_bids_da")]
 pub async fn get_data_api(
+    _user: crate::api::auth::AuthenticatedUser,
     query: web::Query<ApiQuery>,
     data: web::Data<CaisoPublicBidsArchive>,
 ) -> impl Responder {
@@ -242,7 +243,11 @@ mod tests {
             params
         );
         println!("URL: {}", url);
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let vs: Vec<Record> = serde_json::from_str(&response).unwrap();
         assert_eq!(vs.len(), 5);
         Ok(())

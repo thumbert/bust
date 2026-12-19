@@ -11,11 +11,11 @@ use std::{
 use duckdb::Connection;
 use flate2::read::GzDecoder;
 use jiff::{
-    civil::{Date, Time},
     Timestamp, ToSpan, ZonedDateTime,
+    civil::{Date, Time},
 };
 
-use crate::interval::month::{month, Month};
+use crate::interval::month::{Month, month};
 
 pub trait MisArchive: Send + Sync {
     fn report_name(&self) -> String;
@@ -130,9 +130,9 @@ impl From<String> for MisReportInfo {
     ///   <report_name>_<account_id>_<report_date>_<version>.CSV
     ///   
     /// Also support filenames with a `.CSV.gz` extension.  
-    /// 
-    /// Files can also contain a subaccount identifier after the version part. 
-    /// 
+    ///
+    /// Files can also contain a subaccount identifier after the version part.
+    ///
     fn from(filename: String) -> Self {
         let path = Path::new(&filename);
         let path = if path
@@ -359,9 +359,9 @@ pub fn parse_opt_f64(s: &str) -> Result<Option<f64>, Box<dyn Error>> {
 mod tests {
     use std::{error::Error, io::Write};
 
-    use flate2::{write::GzEncoder, Compression};
+    use flate2::{Compression, write::GzEncoder};
     use itertools::Itertools;
-    use jiff::{civil::Date, Timestamp, ZonedDateTime};
+    use jiff::{Timestamp, ZonedDateTime, civil::Date};
 
     use crate::db::isone::mis::lib_mis::*;
 

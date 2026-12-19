@@ -3,8 +3,8 @@
 
 use std::collections::HashMap;
 
-use serde::{Serialize, Deserialize};
 use duckdb::Connection;
+use serde::{Deserialize, Serialize};
 use url::form_urlencoded;
 
 use rust_decimal::Decimal;
@@ -49,8 +49,13 @@ pub struct Record {
     pub cftc_referenced_contract: bool,
 }
 
-pub fn get_data(conn: &Connection, query_filter: &QueryFilter, limit: Option<usize>) -> Result<Vec<Record>, Box<dyn std::error::Error>> {
-   let mut query = String::from(r#"
+pub fn get_data(
+    conn: &Connection,
+    query_filter: &QueryFilter,
+    limit: Option<usize>,
+) -> Result<Vec<Record>, Box<dyn std::error::Error>> {
+    let mut query = String::from(
+        r#"
 SELECT
     physical_commodity_code,
     contract_long_name,
@@ -77,27 +82,44 @@ SELECT
     aggregation_group_type,
     parent_contract_flag,
     cftc_referenced_contract
-FROM contracts WHERE 1=1"#);
+FROM contracts WHERE 1=1"#,
+    );
     if let Some(product_group) = &query_filter.product_group {
-        query.push_str(&format!("
-    AND product_group = '{}'", product_group));
+        query.push_str(&format!(
+            "
+    AND product_group = '{}'",
+            product_group
+        ));
     }
     if let Some(product_group_like) = &query_filter.product_group_like {
-        query.push_str(&format!("
-    AND product_group LIKE '{}'", product_group_like));
+        query.push_str(&format!(
+            "
+    AND product_group LIKE '{}'",
+            product_group_like
+        ));
     }
     if let Some(product_group_in) = &query_filter.product_group_in {
-        query.push_str(&format!("
-    AND product_group IN ('{}')", product_group_in.iter().map(|v| v.to_string()).collect::<Vec<_>>().join("','")));
+        query.push_str(&format!(
+            "
+    AND product_group IN ('{}')",
+            product_group_in
+                .iter()
+                .map(|v| v.to_string())
+                .collect::<Vec<_>>()
+                .join("','")
+        ));
     }
     match limit {
         Some(l) => {
-            query.push_str(&format!("
-LIMIT {};", l));
-        },
+            query.push_str(&format!(
+                "
+LIMIT {};",
+                l
+            ));
+        }
         None => {
             query.push(';');
-        },
+        }
     }
 
     let mut stmt = conn.prepare(&query)?;
@@ -176,7 +198,11 @@ impl QueryFilter {
             params.insert("product_group_like", value.to_string());
         }
         if let Some(value) = &self.product_group_in {
-            let joined = value.iter().map(|v| v.to_string()).collect::<Vec<_>>().join(",");
+            let joined = value
+                .iter()
+                .map(|v| v.to_string())
+                .collect::<Vec<_>>()
+                .join(",");
             params.insert("product_group_in", joined);
         }
         form_urlencoded::Serializer::new(String::new())
@@ -219,15 +245,16 @@ impl QueryFilterBuilder {
 
 #[cfg(test)]
 mod tests {
-    use std::error::Error;
-    use duckdb::{AccessMode, Config, Connection};
-    use crate::db::prod_db::ProdDb;
     use super::*;
+    use crate::db::prod_db::ProdDb;
+    use duckdb::{AccessMode, Config, Connection};
+    use std::error::Error;
 
     #[test]
     fn test_get_data() -> Result<(), Box<dyn Error>> {
         let config = Config::default().access_mode(AccessMode::ReadOnly)?;
-        let conn = Connection::open_with_flags(ProdDb::nodal_contracts().duckdb_path, config).unwrap();
+        let conn =
+            Connection::open_with_flags(ProdDb::nodal_contracts().duckdb_path, config).unwrap();
         let filter = QueryFilterBuilder::new().build();
         let xs: Vec<Record> = get_data(&conn, &filter, Some(5)).unwrap();
         conn.close().unwrap();

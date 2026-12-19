@@ -7,8 +7,8 @@ use jiff::{Timestamp, ZonedDateTime};
 use log::info;
 use num_format::{Locale, ToFormattedString};
 use regex::Regex;
-use rust_decimal::prelude::ToPrimitive;
 use rust_decimal::Decimal;
+use rust_decimal::prelude::ToPrimitive;
 use rust_decimal_macros::dec;
 use serde::{Deserialize, Serialize};
 use tokio::fs::metadata;
@@ -185,18 +185,18 @@ async fn extract_current_peak_load() -> Result<(ZonedDateTime, Decimal), Box<dyn
     // Select the cell with class "seven-day-data-column day2"
     let cell_selector = Selector::parse(&format!("td.seven-day-data-column.day{}", day)).unwrap();
 
-    if let Some(row) = document.select(&row_selector).next() {
-        if let Some(cell) = row.select(&cell_selector).next() {
-            let text = cell
-                .text()
-                .collect::<Vec<_>>()
-                .join("")
-                .replace(",", "")
-                .trim()
-                .to_string();
-            let value = Decimal::from_str_exact(&text)?;
-            return Ok((report_timestamp, value));
-        }
+    if let Some(row) = document.select(&row_selector).next()
+        && let Some(cell) = row.select(&cell_selector).next()
+    {
+        let text = cell
+            .text()
+            .collect::<Vec<_>>()
+            .join("")
+            .replace(",", "")
+            .trim()
+            .to_string();
+        let value = Decimal::from_str_exact(&text)?;
+        return Ok((report_timestamp, value));
     }
     Err(format!("Peak load day{} cell not found", day).into())
 }

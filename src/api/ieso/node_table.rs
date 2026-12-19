@@ -6,10 +6,10 @@ use crate::db::{
     ieso::node_table::{LocationType, Row},
     prod_db::ProdDb,
 };
-use actix_web::{get, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get};
 
 #[get("/ieso/node_table/all")]
-async fn api_get_all() -> impl Responder {
+async fn api_get_all(_user: crate::api::auth::AuthenticatedUser) -> impl Responder {
     let config = Config::default().access_mode(AccessMode::ReadOnly).unwrap();
     let conn = Connection::open_with_flags(get_path(), config).unwrap();
     let ids = get_all(&conn);
@@ -61,7 +61,11 @@ mod tests {
     fn api_status() -> Result<(), reqwest::Error> {
         dotenvy::from_path(Path::new(".env/test.env")).unwrap();
         let url = format!("{}/ieso/node_table/all", env::var("RUST_SERVER").unwrap(),);
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let vs: Vec<Row> = serde_json::from_str(&response).unwrap();
         assert!(vs.len() > 1000);
         println!("{:?}", vs.iter().take(5));

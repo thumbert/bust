@@ -1,15 +1,22 @@
-use std::time::Duration;
-use actix_web::{get, web, HttpResponse, Responder};
-use serde::Deserialize;
+use actix_web::{HttpResponse, Responder, get, web};
 use duckdb::AccessMode;
+use serde::Deserialize;
+use std::time::Duration;
 
 use jiff::civil::Date;
 use rust_decimal::Decimal;
 
-use crate::{db::nyiso::zonal_uplift::{NyisoZonalUpliftArchive, *}, utils::lib_duckdb::open_with_retry};
+use crate::{
+    db::nyiso::zonal_uplift::{NyisoZonalUpliftArchive, *},
+    utils::lib_duckdb::open_with_retry,
+};
 
 #[get("/nyiso/zonal_uplift")]
-pub async fn get_data_api(query: web::Query<ApiQuery>, data: web::Data<NyisoZonalUpliftArchive>) -> impl Responder {
+pub async fn get_data_api(
+    _user: crate::api::auth::AuthenticatedUser,
+    query: web::Query<ApiQuery>,
+    data: web::Data<NyisoZonalUpliftArchive>,
+) -> impl Responder {
     let conn = open_with_retry(
         &data.duckdb_path,
         8,
@@ -65,20 +72,36 @@ impl ApiQuery {
     pub fn to_query_filter(&self) -> QueryFilter {
         QueryFilter {
             day: self.day,
-            day_in: self.day_in.as_ref().map(|s| {s.split(',').map(|v| v.trim().parse::<Date>().unwrap()).collect()}),
+            day_in: self.day_in.as_ref().map(|s| {
+                s.split(',')
+                    .map(|v| v.trim().parse::<Date>().unwrap())
+                    .collect()
+            }),
             day_gte: self.day_gte,
             day_lte: self.day_lte,
             ptid: self.ptid.clone(),
             ptid_like: self.ptid_like.clone(),
-            ptid_in: self.ptid_in.as_ref().map(|s| s.split(',').map(|v| v.trim().parse().unwrap()).collect()),
+            ptid_in: self
+                .ptid_in
+                .as_ref()
+                .map(|s| s.split(',').map(|v| v.trim().parse().unwrap()).collect()),
             name: self.name.clone(),
             name_like: self.name_like.clone(),
-            name_in: self.name_in.as_ref().map(|s| s.split(',').map(|v| v.trim().parse().unwrap()).collect()),
+            name_in: self
+                .name_in
+                .as_ref()
+                .map(|s| s.split(',').map(|v| v.trim().parse().unwrap()).collect()),
             uplift_category: self.uplift_category.clone(),
             uplift_category_like: self.uplift_category_like.clone(),
-            uplift_category_in: self.uplift_category_in.as_ref().map(|s| s.split(',').map(|v| v.trim().parse().unwrap()).collect()),
+            uplift_category_in: self
+                .uplift_category_in
+                .as_ref()
+                .map(|s| s.split(',').map(|v| v.trim().parse().unwrap()).collect()),
             uplift_payment: self.uplift_payment,
-            uplift_payment_in: self.uplift_payment_in.as_ref().map(|s| s.split(',').map(|v| v.trim().parse().unwrap()).collect()),
+            uplift_payment_in: self
+                .uplift_payment_in
+                .as_ref()
+                .map(|s| s.split(',').map(|v| v.trim().parse().unwrap()).collect()),
             uplift_payment_gte: self.uplift_payment_gte,
             uplift_payment_lte: self.uplift_payment_lte,
         }
@@ -90,15 +113,27 @@ mod api_tests {
     use crate::db::prod_db::ProdDb;
 
     use super::*;
-    use actix_web::{test, web, App};
+    use actix_web::{App, test, web};
 
     #[actix_web::test]
     async fn test_get_data_api() {
         let data = web::Data::new(ProdDb::nyiso_zonal_uplift());
-        let app = test::init_service(App::new().app_data(data.clone()).service(get_data_api)).await;
+        let app = test::init_service(
+            App::new()
+                .app_data(actix_web::web::Data::new(crate::api::auth::test_config()))
+                .app_data(data.clone())
+                .service(get_data_api),
+        )
+        .await;
         let params = QueryFilterBuilder::new().build().to_query_url();
         let uri = format!("/nyiso/zonal_uplift?{}&_limit=5", params);
-        let req = test::TestRequest::get().uri(&uri).to_request();
+        let req = test::TestRequest::get()
+            .insert_header((
+                "Authorization",
+                format!("Bearer {}", crate::api::auth::test_token()),
+            ))
+            .uri(&uri)
+            .to_request();
         let resp = test::call_service(&app, req).await;
         assert!(resp.status().is_success());
         let rs: Vec<Record> = test::read_body_json(resp).await;

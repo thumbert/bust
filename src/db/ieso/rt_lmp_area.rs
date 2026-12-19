@@ -1,6 +1,6 @@
 use flate2::read::GzDecoder;
 use jiff::tz::{self, TimeZone};
-use jiff::{civil::*, ZonedDateTime};
+use jiff::{ZonedDateTime, civil::*};
 use log::{error, info};
 use quick_xml::de::from_str;
 use rust_decimal::Decimal;
@@ -312,7 +312,8 @@ mod tests {
     fn read_file() -> Result<(), Box<dyn Error>> {
         dotenvy::from_path(Path::new(".env/test.env")).unwrap();
         let archive = ProdDb::ieso_rtlmp_area();
-        let hour = &HourTz::containing(&date(2026, 9, 1).to_zoned_datetime(IESO.tz.clone()).unwrap());
+        let hour =
+            &HourTz::containing(&date(2026, 9, 1).to_zoned_datetime(IESO.tz.clone()).unwrap());
         let rows = archive.read_file(hour)?;
         println!("Rows: {:?}", rows);
         assert_eq!(rows.len(), 12);

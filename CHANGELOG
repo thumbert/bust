@@ -4,6 +4,10 @@ TODO:
 - Experiment connecting Dart to Rust via FFI 
 - Fix ISONE TTC api, don't like it.  Make it work for NECEC too. 
 
+## 2026-12-13 (0.6.0)
+- Add authentication to the bust server
+- Switch to Rust 2024 edition
+
 ## 2026-12-06 (0.5.0)
 - Upgrade jiff to 1.1.0
 

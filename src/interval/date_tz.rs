@@ -1,9 +1,9 @@
 use std::{error::Error, str::FromStr};
 
 use jiff::{
-    civil::{date, Date},
-    tz::TimeZone,
     ToSpan, ZonedDateTime,
+    civil::{Date, date},
+    tz::TimeZone,
 };
 use serde::{Deserialize, Serialize};
 

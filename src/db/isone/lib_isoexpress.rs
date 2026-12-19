@@ -10,9 +10,9 @@ use std::{
 };
 
 use reqwest::{
+    StatusCode,
     blocking::Client,
     header::{ACCEPT, UPGRADE_INSECURE_REQUESTS, USER_AGENT},
-    StatusCode,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -94,8 +94,10 @@ mod tests {
                 .to_string(),
             true,
             Some("application/json".to_string()),
-            Path::new("/home/adrian/Downloads/Archive/IsoExpress/SingleSourceContingency/Raw/2025/ssc_20250112.json"),
-            true
+            Path::new(
+                "/home/adrian/Downloads/Archive/IsoExpress/SingleSourceContingency/Raw/2025/ssc_20250112.json",
+            ),
+            true,
         )?;
         Ok(())
     }

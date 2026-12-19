@@ -6,7 +6,11 @@ use jiff::ZonedDateTime;
 use log::info;
 
 #[derive(Parser, Debug)]
-#[command(version, about, long_about = "Download NYISO masked bid/offer data.  See https://mis.nyiso.com/public/P-27list.htm")]
+#[command(
+    version,
+    about,
+    long_about = "Download NYISO masked bid/offer data.  See https://mis.nyiso.com/public/P-27list.htm"
+)]
 struct Args {}
 
 fn main() -> Result<(), Box<dyn Error>> {

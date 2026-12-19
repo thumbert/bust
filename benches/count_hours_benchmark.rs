@@ -1,10 +1,10 @@
 #[macro_use]
 extern crate lazy_static;
 use bust::{
-    time::bucket::{count_hours, Bucket, BucketLike},
     interval::term_tz::TermTz,
+    time::bucket::{Bucket, BucketLike, count_hours},
 };
-use criterion::{criterion_group, criterion_main, Criterion};
+use criterion::{Criterion, criterion_group, criterion_main};
 
 lazy_static! {
     static ref PAIRS: Vec<(Bucket, TermTz)> = {

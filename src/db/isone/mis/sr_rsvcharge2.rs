@@ -2,8 +2,8 @@ use std::{error::Error, fs};
 
 use crate::interval::month::month;
 
-use duckdb::{params, Connection};
-use jiff::{civil::Date, Timestamp, ZonedDateTime};
+use duckdb::{Connection, params};
+use jiff::{Timestamp, ZonedDateTime, civil::Date};
 use log::{error, info};
 use serde::{Deserialize, Serialize};
 
@@ -120,7 +120,7 @@ pub struct SrRsvcharge2Archive {
     pub duckdb_path: String,
 }
 
-impl SrRsvcharge2Archive {    
+impl SrRsvcharge2Archive {
     /// Path to the monthly CSV file with the ISO report for a given tab
     fn filename(&self, tab: u8, info: &MisReportInfo) -> String {
         self.base_dir.to_owned() + "/tmp/" + &format!("tab{}_", tab) + &info.filename_iso()
@@ -251,7 +251,7 @@ impl MisArchive for SrRsvcharge2Archive {
 mod tests {
     use std::error::Error;
 
-    use jiff::{civil::date, ZonedDateTime};
+    use jiff::{ZonedDateTime, civil::date};
 
     use crate::db::{isone::mis::lib_mis::*, prod_db::ProdDb};
 

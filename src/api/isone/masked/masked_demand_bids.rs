@@ -3,20 +3,20 @@ use std::{
     str::FromStr,
 };
 
-use actix_web::{get, web, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, web};
 
 use duckdb::{
-    arrow::array::StringArray, types::EnumType::UInt8, types::ValueRef, AccessMode, Config,
-    Connection, Result,
+    AccessMode, Config, Connection, Result, arrow::array::StringArray, types::EnumType::UInt8,
+    types::ValueRef,
 };
 use itertools::Itertools;
-use jiff::{civil::Date, Timestamp, ToSpan, ZonedDateTime};
+use jiff::{Timestamp, ToSpan, ZonedDateTime, civil::Date};
 use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::{
-    utils::serde_helpers::{deserialize_zoned_assume_ny, serialize_zoned_as_offset},
     db::isone::masked_data::demand_bids_archive::DemandBidsArchive,
     elec::iso::ISONE,
+    utils::serde_helpers::{deserialize_zoned_assume_ny, serialize_zoned_as_offset},
 };
 
 #[derive(Debug, Deserialize)]
@@ -36,6 +36,7 @@ struct OffersQuery {
 /// Get DA demand bids + virtuals between a start/end date
 #[get("/isone/masked/demand_bids/start/{start}/end/{end}")]
 async fn api_bids(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(Date, Date)>,
     query: web::Query<OffersQuery>,
     db: web::Data<DemandBidsArchive>,
@@ -83,6 +84,7 @@ struct DailyQuery {
 /// Aggregation is over all load zones, bid types: FIXED and PRICE
 #[get("/isone/masked/demand_bids/daily/load_zone/agg/start/{start}/end/{end}")]
 async fn api_bids_daily_agg(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(Date, Date)>,
     query: web::Query<DailyQuery>,
     db: web::Data<DemandBidsArchive>,
@@ -106,6 +108,7 @@ async fn api_bids_daily_agg(
 /// Aggregation is over bid types: FIXED and PRICE.
 #[get("/isone/masked/demand_bids/daily/load_zone/start/{start}/end/{end}")]
 async fn api_bids_daily_zonal(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(Date, Date)>,
     query: web::Query<DailyQuery>,
     db: web::Data<DemandBidsArchive>,
@@ -123,10 +126,16 @@ async fn api_bids_daily_zonal(
     let masked_asset_ids: Option<Vec<i32>> = query
         .masked_asset_ids
         .as_ref()
-        .map(|ids| ids.split(',').map(|e| e.parse::<i32>().unwrap()).collect());    
+        .map(|ids| ids.split(',').map(|e| e.parse::<i32>().unwrap()).collect());
 
-    let offers =
-        get_daily_zonal_demand_bids(&conn, start_date, end_date, masked_participant_ids, masked_asset_ids).unwrap();
+    let offers = get_daily_zonal_demand_bids(
+        &conn,
+        start_date,
+        end_date,
+        masked_participant_ids,
+        masked_asset_ids,
+    )
+    .unwrap();
     HttpResponse::Ok().json(offers)
 }
 
@@ -549,7 +558,11 @@ mod tests {
             "{}/isone/masked/demand_bids/start/2025-06-01/end/2025-06-01?masked_location_ids=28934&masked_participant_ids=504170",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let xs: Vec<DemandBid> = serde_json::from_str(&response).unwrap();
         assert_eq!(xs.len(), 360);
         Ok(())
@@ -562,9 +575,13 @@ mod tests {
             "{}/isone/masked/demand_bids/daily/load_zone/start/2025-06-01/end/2025-06-01?masked_participant_ids=504170,212494",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let xs: Vec<Row2> = serde_json::from_str(&response).unwrap();
-        assert_eq!(xs.len(), 12);  // 2 participants * 6 zones * 1 day
+        assert_eq!(xs.len(), 12); // 2 participants * 6 zones * 1 day
         Ok(())
     }
 
@@ -575,12 +592,13 @@ mod tests {
             "{}/isone/masked/demand_bids/daily/load_zone/agg/start/2025-06-01/end/2025-06-03?masked_participant_ids=504170,212494",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let xs: Vec<Row1> = serde_json::from_str(&response).unwrap();
-        assert_eq!(xs.len(), 6);  // 2 participants * 3 days
+        assert_eq!(xs.len(), 6); // 2 participants * 3 days
         Ok(())
     }
-
-
-
 }

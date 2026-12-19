@@ -11,7 +11,7 @@ use url::form_urlencoded;
 
 use crate::utils::serde_helpers::*;
 use jiff::Timestamp;
-use jiff::{tz::TimeZone, ZonedDateTime};
+use jiff::{ZonedDateTime, tz::TimeZone};
 use rust_decimal::Decimal;
 
 use crate::interval::month::Month;
@@ -424,7 +424,6 @@ mod tests {
         // assert_eq!(first_appearance[0].0, "WOBURN365ALN".to_string());
         Ok(())
     }
-
 
     #[test]
     fn test_new_constraints() -> Result<(), Box<dyn Error>> {

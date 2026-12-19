@@ -10,7 +10,7 @@ use url::form_urlencoded;
 use crate::utils::serde_helpers::*;
 use convert_case::{Case, Casing};
 use jiff::Timestamp;
-use jiff::{tz::TimeZone, ZonedDateTime};
+use jiff::{ZonedDateTime, tz::TimeZone};
 use std::str::FromStr;
 
 use itertools::Itertools;

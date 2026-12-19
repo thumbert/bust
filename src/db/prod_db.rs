@@ -2,23 +2,47 @@ use crate::db::{
     caiso::{
         dalmp_archive::CaisoDaLmpArchive, public_bids_archive::CaisoPublicBidsArchive,
         rtlmp_archive::CaisoRtLmpArchive,
-    }, calendar::buckets::BucketsArchive, epa::{
+    },
+    calendar::buckets::BucketsArchive,
+    epa::{
         emissions_daily::EpaDailyEmissionsArchive, emissions_hourly::EpaHourlyEmissionsArchive,
         mats::EpaMatsArchive,
-    }, hq::{
+    },
+    hq::{
         electricity_demand::HqTotalDemandArchive,
         electricity_demand_final::HqFinalizedTotalDemandArchive,
         electricity_demand_prelim::HqPrelimTotalDemandArchive, fuel_mix::HqFuelMixArchive,
-    }, ieso::{
-        da_lmp_area::IesoDaLmpAreaArchive, generation_output_by_fuel::IesoGenOutputByFuelArchive, rt_lmp_area::IesoRtLmpAreaArchive, rt_lmp_nodes::IesoRtLmpNodalArchive, rt_lmp_zones::IesoRtLmpZonalArchive, vgforecast_summary::IesoVGForecastSummaryArchive,
-    }, isone::{
-        actual_interchange_archive::IsoneActualInterchangeArchive, binding_constraints_da::IsoneDaBindingConstraintsArchive, calendar_events::IsoneEventsCalendarArchive, dalmp_archive::IsoneDaLmpArchive, ftr_prices_archive::IsoneFtrPricesArchive, fuelmix_archive::IsoneFuelMixArchive, masked_data::{
+    },
+    ieso::{
+        da_lmp_area::IesoDaLmpAreaArchive, generation_output_by_fuel::IesoGenOutputByFuelArchive,
+        rt_lmp_area::IesoRtLmpAreaArchive, rt_lmp_nodes::IesoRtLmpNodalArchive,
+        rt_lmp_zones::IesoRtLmpZonalArchive, vgforecast_summary::IesoVGForecastSummaryArchive,
+    },
+    isone::{
+        actual_interchange_archive::IsoneActualInterchangeArchive,
+        binding_constraints_da::IsoneDaBindingConstraintsArchive,
+        calendar_events::IsoneEventsCalendarArchive,
+        dalmp_archive::IsoneDaLmpArchive,
+        ftr_prices_archive::IsoneFtrPricesArchive,
+        fuelmix_archive::IsoneFuelMixArchive,
+        masked_data::{
             ara_archive::IsoneAraBidsOffersArchive,
             da_energy_offers_archive::IsoneDaEnergyOffersArchive,
             daas_offers_archive::DaasOffersArchive, demand_bids_archive::DemandBidsArchive,
             import_export_archive::ImportExportArchive, mra_archive::IsoneMraBidsOffersArchive,
-        }, mis::{sd_dacleared::SdDaclearedArchive, sr_dalocsum::SrDalocsumArchive, sr_rtlocsum::SrRtlocsumArchive}, participants_archive::IsoneParticipantsArchive, ptid_table_archive::IsonePtidTableArchive, rtlmp_archive::IsoneRtLmpArchive, sevenday_capacity_forecast_archive::SevendayCapacityForecastArchive, ttc_archive::IsoneTtcArchive,
-    }, nodal::nodal_contracts::NodalContractsArchive, nyiso::{
+        },
+        mis::{
+            sd_dacleared::SdDaclearedArchive, sr_dalocsum::SrDalocsumArchive,
+            sr_rtlocsum::SrRtlocsumArchive,
+        },
+        participants_archive::IsoneParticipantsArchive,
+        ptid_table_archive::IsonePtidTableArchive,
+        rtlmp_archive::IsoneRtLmpArchive,
+        sevenday_capacity_forecast_archive::SevendayCapacityForecastArchive,
+        ttc_archive::IsoneTtcArchive,
+    },
+    nodal::nodal_contracts::NodalContractsArchive,
+    nyiso::{
         binding_constraints::NyisoBindingConstraintsDaArchive,
         capacity_offers::NyisoCapacityOffersArchive,
         capacity_prices_monthly::NyisoCapacityPricesMonthlyArchive,
@@ -27,7 +51,10 @@ use crate::db::{
         scheduled_outages::NyisoScheduledOutagesArchive,
         transmission_outages_da::NyisoTransmissionOutagesDaArchive,
         zonal_uplift::NyisoZonalUpliftArchive,
-    }, pjm::ptid_table::PjmPtidTableArchive, statistics_canada::electricity_production::StatisticsCanadaGenerationArchive, ui::eod_settlements::views_asof_date::UiEodSettlementsAsOfDateArchive,
+    },
+    pjm::ptid_table::PjmPtidTableArchive,
+    statistics_canada::electricity_production::StatisticsCanadaGenerationArchive,
+    ui::eod_settlements::views_asof_date::UiEodSettlementsAsOfDateArchive,
 };
 
 use super::{
@@ -361,7 +388,8 @@ impl ProdDb {
     pub fn hq_hydro_data() -> HqHydroDataArchive {
         HqHydroDataArchive {
             base_dir: "/home/adrian/Downloads/Archive/HQ/HydroMeteorologicalData".to_string(),
-            duckdb_path: "/home/adrian/Downloads/Archive/DuckDB/hq/hq_water_level.duckdb".to_string(),
+            duckdb_path: "/home/adrian/Downloads/Archive/DuckDB/hq/hq_water_level.duckdb"
+                .to_string(),
         }
     }
 
@@ -507,8 +535,7 @@ impl ProdDb {
     pub fn pjm_ptid_table() -> PjmPtidTableArchive {
         PjmPtidTableArchive {
             base_dir: "/home/adrian/Downloads/Archive/Pjm/PnodeTable".to_string(),
-            duckdb_path: "/home/adrian/Downloads/Archive/DuckDB/pjm/ptid_table.duckdb"
-                .to_string(),
+            duckdb_path: "/home/adrian/Downloads/Archive/DuckDB/pjm/ptid_table.duckdb".to_string(),
         }
     }
 
@@ -553,14 +580,16 @@ impl ProdDb {
     pub fn sr_dalocsum() -> SrDalocsumArchive {
         SrDalocsumArchive {
             base_dir: "/home/adrian/Downloads/Archive/Mis/SR_DALOCSUM".to_string(),
-            duckdb_path: "/home/adrian/Downloads/Archive/DuckDB/isone/mis/sr_dalocsum.duckdb".to_string(),
+            duckdb_path: "/home/adrian/Downloads/Archive/DuckDB/isone/mis/sr_dalocsum.duckdb"
+                .to_string(),
         }
     }
 
     pub fn sr_rtlocsum() -> SrRtlocsumArchive {
         SrRtlocsumArchive {
             base_dir: "/home/adrian/Downloads/Archive/Mis/SR_RTLOCSUM".to_string(),
-            duckdb_path: "/home/adrian/Downloads/Archive/DuckDB/isone/mis/sr_rtlocsum.duckdb".to_string(),
+            duckdb_path: "/home/adrian/Downloads/Archive/DuckDB/isone/mis/sr_rtlocsum.duckdb"
+                .to_string(),
         }
     }
 

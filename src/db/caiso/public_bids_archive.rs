@@ -4,9 +4,9 @@
 use convert_case::{Case, Casing};
 use duckdb::Connection;
 use futures::StreamExt;
-use jiff::civil::Date;
 use jiff::Timestamp;
-use jiff::{tz::TimeZone, ToSpan, ZonedDateTime};
+use jiff::civil::Date;
+use jiff::{ToSpan, ZonedDateTime, tz::TimeZone};
 use log::{error, info};
 use reqwest::get;
 use rust_decimal::Decimal;
@@ -22,8 +22,8 @@ use tokio_util::io::StreamReader;
 use url::form_urlencoded;
 
 use crate::{
-    utils::serde_helpers::{deserialize_zoned_assume_la, serialize_zoned_as_offset},
     interval::month::Month,
+    utils::serde_helpers::{deserialize_zoned_assume_la, serialize_zoned_as_offset},
 };
 
 #[derive(Clone)]
@@ -152,7 +152,10 @@ INSERT INTO public_bids_da
         let yyyymmdd = date.strftime("%Y%m%d");
         let start = date.at(0, 0, 0, 0).in_tz("America/Los_Angeles")?;
         let start_z = start.in_tz("UTC")?.strftime("%Y%m%dT%H:%M-0000");
-        let url = format!("https://oasis.caiso.com/oasisapi/GroupZip?resultformat=6&version=3&groupid=PUB_DAM_GRP&startdatetime={}", start_z);
+        let url = format!(
+            "https://oasis.caiso.com/oasisapi/GroupZip?resultformat=6&version=3&groupid=PUB_DAM_GRP&startdatetime={}",
+            start_z
+        );
         // info!("Downloading from URL: {}", url);
 
         let resp = get(&url).await?;

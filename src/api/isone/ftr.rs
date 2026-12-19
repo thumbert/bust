@@ -1,13 +1,13 @@
-use actix_web::{get, web, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, web};
 
 use crate::{
-    time::bucket::{Bucket, BucketLike},
     db::{
         calendar::buckets::BucketsArchive,
         isone::{dalmp_archive::IsoneDaLmpArchive, ftr_prices_archive::IsoneFtrPricesArchive},
     },
     interval::month::Month,
-    utils::lib_duckdb::{open_with_retry, WithRetry},
+    time::bucket::{Bucket, BucketLike},
+    utils::lib_duckdb::{WithRetry, open_with_retry},
 };
 use duckdb::{AccessMode, Result};
 use rust_decimal::Decimal;
@@ -15,6 +15,7 @@ use serde::{Deserialize, Serialize};
 
 #[get("/isone/ftr/settle_price/monthly/start/{start}/end/{end}")]
 async fn api_monthly_settle_prices(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(Month, Month)>,
     query: web::Query<LmpQuery>,
     db: web::Data<(IsoneDaLmpArchive, BucketsArchive, IsoneFtrPricesArchive)>,
@@ -257,7 +258,11 @@ mod tests {
             env::var("RUST_SERVER").unwrap(),
         );
         // println!("{}", url);
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let vs: Vec<Row> = serde_json::from_str(&response).unwrap();
         assert_eq!(vs.len(), 2 * 7 * 2); // 2 locations x 2 buckets x 7 months
         Ok(())

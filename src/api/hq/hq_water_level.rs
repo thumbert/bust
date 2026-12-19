@@ -1,9 +1,9 @@
 use duckdb::{AccessMode, Config, Connection, Result};
 use itertools::Itertools;
-use jiff::{civil::Date, ToSpan};
+use jiff::{ToSpan, civil::Date};
 
 use crate::db::hq::hydrometeorological_data_archive::HqHydroDataArchive;
-use actix_web::{get, web, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, web};
 use serde::{Deserialize, Serialize};
 
 // #[get("/hq/water_level/mra/bids_offers/participant_ids")]
@@ -18,6 +18,7 @@ use serde::{Deserialize, Serialize};
 /// http://127.0.0.1:8111/hq/water_level/daily/start/2024-12-04/end/2024-12-08?station_ids=1-2951,1-9698
 #[get("/hq/water_level/daily/start/{start}/end/{end}")]
 async fn api_daily_level(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(Date, Date)>,
     query: web::Query<DataQuery>,
     db: web::Data<HqHydroDataArchive>,
@@ -148,7 +149,7 @@ mod tests {
         )
         .unwrap();
         assert!(data.len() == 10); // 5 days * 2 facilities
-                                   // println!("{:?}", data);
+        // println!("{:?}", data);
 
         Ok(())
     }
@@ -160,7 +161,11 @@ mod tests {
             "{}/hq/water_level/daily/start/2024-12-04/end/2024-12-08?station_ids=1-2951,1-9698",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let v: Value = serde_json::from_str(&response).unwrap();
         if let Value::Array(xs) = v {
             assert_eq!(xs.len(), 10);

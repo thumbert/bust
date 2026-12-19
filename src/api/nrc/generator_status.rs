@@ -1,13 +1,16 @@
 use duckdb::{AccessMode, Config, Connection, Result};
 use itertools::Itertools;
-use jiff::{civil::Date, ToSpan};
+use jiff::{ToSpan, civil::Date};
 
 use crate::db::nrc::generator_status_archive::GeneratorStatusArchive;
-use actix_web::{get, web, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, web};
 use serde::{Deserialize, Serialize};
 
 #[get("/nrc/generator_status/unit_names")]
-async fn api_get_names(db: web::Data<GeneratorStatusArchive>) -> impl Responder {
+async fn api_get_names(
+    _user: crate::api::auth::AuthenticatedUser,
+    db: web::Data<GeneratorStatusArchive>,
+) -> impl Responder {
     let config = Config::default().access_mode(AccessMode::ReadOnly).unwrap();
     let conn = Connection::open_with_flags(db.duckdb_path.clone(), config).unwrap();
     let ids = get_names(&conn);
@@ -21,6 +24,7 @@ async fn api_get_names(db: web::Data<GeneratorStatusArchive>) -> impl Responder 
 /// http://127.0.0.1:8111/nrc/generator-status/start/2024-12-04/end/2024-12-08?unit-names=Calvert Cliffs 1,Byron 1
 #[get("/nrc/generator_status/start/{start}/end/{end}")]
 async fn api_status(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(Date, Date)>,
     query: web::Query<DataQuery>,
     db: web::Data<GeneratorStatusArchive>,
@@ -163,7 +167,11 @@ mod tests {
             "{}/nrc/generator_status/start/2024-12-04/end/2024-12-08?unit_names=Calvert Cliffs 1,Byron 1",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let vs: Vec<Row> = serde_json::from_str(&response).unwrap();
         assert_eq!(vs.len(), 10);
         // println!("{:?}", vs);

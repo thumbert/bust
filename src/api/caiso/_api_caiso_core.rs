@@ -1,8 +1,9 @@
-use std::{fmt::{self}, str::FromStr};
-
-use serde::{
-    Deserialize, Deserializer, Serialize,
+use std::{
+    fmt::{self},
+    str::FromStr,
 };
+
+use serde::{Deserialize, Deserializer, Serialize};
 
 #[derive(Debug, Serialize, Clone, PartialEq, Copy)]
 pub enum LmpComponent {

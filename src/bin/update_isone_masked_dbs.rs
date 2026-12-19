@@ -6,11 +6,7 @@ use jiff::ZonedDateTime;
 use log::info;
 
 #[derive(Parser, Debug)]
-#[command(
-    version,
-    about,
-    long_about = "Utility to download ISONE masked data."
-)]
+#[command(version, about, long_about = "Utility to download ISONE masked data.")]
 struct Args {}
 
 fn main() -> Result<(), Box<dyn Error>> {

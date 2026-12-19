@@ -1,13 +1,17 @@
-use std::time::Duration;
-use actix_web::{get, web, HttpResponse, Responder};
-use serde::Deserialize;
+use actix_web::{HttpResponse, Responder, get, web};
 use duckdb::AccessMode;
+use serde::Deserialize;
+use std::time::Duration;
 
-use crate::utils::lib_duckdb::open_with_retry;
 use crate::db::nyiso::capacity_seasons::*;
+use crate::utils::lib_duckdb::open_with_retry;
 
 #[get("/nyiso/capacity_seasons")]
-pub async fn get_data_api(query: web::Query<ApiQuery>, data: web::Data<NyisoCapacitySeasonsArchive>) -> impl Responder {
+pub async fn get_data_api(
+    _user: crate::api::auth::AuthenticatedUser,
+    query: web::Query<ApiQuery>,
+    data: web::Data<NyisoCapacitySeasonsArchive>,
+) -> impl Responder {
     let conn = open_with_retry(
         &data.duckdb_path,
         8,
@@ -41,19 +45,30 @@ struct ApiQuery {
     pub _limit: Option<usize>,
 }
 
-
 #[cfg(test)]
 mod api_tests {
     use super::*;
     use crate::db::prod_db::ProdDb;
-    use actix_web::{test, web, App};
+    use actix_web::{App, test, web};
 
     #[actix_web::test]
     async fn test_get_data_api() {
         let data = web::Data::new(ProdDb::nyiso_capacity_seasons());
-        let app = test::init_service(App::new().app_data(data.clone()).service(get_data_api)).await;
+        let app = test::init_service(
+            App::new()
+                .app_data(actix_web::web::Data::new(crate::api::auth::test_config()))
+                .app_data(data.clone())
+                .service(get_data_api),
+        )
+        .await;
         let uri = "/nyiso/capacity_seasons?_limit=5".to_owned();
-        let req = test::TestRequest::get().uri(&uri).to_request();
+        let req = test::TestRequest::get()
+            .insert_header((
+                "Authorization",
+                format!("Bearer {}", crate::api::auth::test_token()),
+            ))
+            .uri(&uri)
+            .to_request();
         let resp = test::call_service(&app, req).await;
         assert!(resp.status().is_success());
         let rs: Vec<Record> = test::read_body_json(resp).await;

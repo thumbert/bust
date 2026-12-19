@@ -1,13 +1,17 @@
-use std::time::Duration;
-use actix_web::{get, web, HttpResponse, Responder};
-use serde::Deserialize;
+use actix_web::{HttpResponse, Responder, get, web};
 use duckdb::AccessMode;
+use serde::Deserialize;
+use std::time::Duration;
 
-use crate::utils::lib_duckdb::open_with_retry;
 use crate::db::nyiso::ptid_table::*;
+use crate::utils::lib_duckdb::open_with_retry;
 
 #[get("/nyiso/ptid_table")]
-pub async fn get_data_api(query: web::Query<ApiQuery>, data: web::Data<NyisoPtidTableArchive>) -> impl Responder {
+pub async fn get_data_api(
+    _user: crate::api::auth::AuthenticatedUser,
+    query: web::Query<ApiQuery>,
+    data: web::Data<NyisoPtidTableArchive>,
+) -> impl Responder {
     let conn = open_with_retry(
         &data.duckdb_path,
         8,
@@ -51,10 +55,17 @@ impl ApiQuery {
     pub fn to_query_filter(&self) -> QueryFilter {
         QueryFilter {
             node_type: self.node_type,
-            node_type_in: self.node_type_in.as_ref().map(|s| s.split(',').map(|v| v.trim().parse::<NodeType>().unwrap()).collect()),
+            node_type_in: self.node_type_in.as_ref().map(|s| {
+                s.split(',')
+                    .map(|v| v.trim().parse::<NodeType>().unwrap())
+                    .collect()
+            }),
             zone: self.zone.clone(),
             zone_like: self.zone_like.clone(),
-            zone_in: self.zone_in.as_ref().map(|s| s.split(',').map(|v| v.trim().parse().unwrap()).collect()),
+            zone_in: self
+                .zone_in
+                .as_ref()
+                .map(|s| s.split(',').map(|v| v.trim().parse().unwrap()).collect()),
         }
     }
 }
@@ -63,15 +74,27 @@ impl ApiQuery {
 mod api_tests {
     use super::*;
     use crate::db::prod_db::ProdDb;
-    use actix_web::{test, web, App};
+    use actix_web::{App, test, web};
 
     #[actix_web::test]
     async fn test_get_data_api() {
         let data = web::Data::new(ProdDb::nyiso_ptid_table());
-        let app = test::init_service(App::new().app_data(data.clone()).service(get_data_api)).await;
+        let app = test::init_service(
+            App::new()
+                .app_data(actix_web::web::Data::new(crate::api::auth::test_config()))
+                .app_data(data.clone())
+                .service(get_data_api),
+        )
+        .await;
         let params = QueryFilterBuilder::new().build().to_query_url();
         let uri = format!("/nyiso/ptid_table?{}_limit=5", params);
-        let req = test::TestRequest::get().uri(&uri).to_request();
+        let req = test::TestRequest::get()
+            .insert_header((
+                "Authorization",
+                format!("Bearer {}", crate::api::auth::test_token()),
+            ))
+            .uri(&uri)
+            .to_request();
         let resp = test::call_service(&app, req).await;
         assert!(resp.status().is_success());
         let rs: Vec<Record> = test::read_body_json(resp).await;

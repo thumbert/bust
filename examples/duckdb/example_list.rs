@@ -1,6 +1,6 @@
 use duckdb::{
-    types::{FromSql, Value},
     Connection, Result,
+    types::{FromSql, Value},
 };
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};

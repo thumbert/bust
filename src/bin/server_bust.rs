@@ -3,7 +3,7 @@ use std::{path::Path, sync::Arc};
 use actix_cors::Cors;
 use actix_web::middleware::{self, Logger};
 use actix_web::web::Data;
-use actix_web::{get, App, HttpResponse, HttpServer, Responder};
+use actix_web::{App, HttpResponse, HttpServer, Responder, get};
 use bust::api::epa::hourly_emissions::EpaEmissionsDbProvider;
 use bust::api::{admin, caiso, epa, hq, ieso, isone, nodal, nrc, nyiso, pjm};
 use bust::db::prod_db::ProdDb;
@@ -27,7 +27,7 @@ struct Args {
 }
 
 #[get("/")]
-async fn hello() -> impl Responder {
+async fn hello(_user: bust::api::auth::AuthenticatedUser) -> impl Responder {
     HttpResponse::Ok().body("Hello world!  This is a Rust server.")
 }
 
@@ -51,9 +51,12 @@ async fn main() -> std::io::Result<()> {
         _ => panic!("Invalid environment"),
     };
 
+    let jwt_config = bust::api::auth::JwtConfig::from_env().expect("JWT_SECRET must be configured");
+
     HttpServer::new(move || {
         let cors = Cors::permissive();
         App::new()
+            .app_data(Data::new(jwt_config.clone()))
             .wrap(cors)
             .wrap(Logger::default())
             .wrap(middleware::Compress::default())
@@ -114,6 +117,9 @@ async fn main() -> std::io::Result<()> {
                 Arc::new(ProdDb {}) as Arc<dyn EpaEmissionsDbProvider>
             ))
             .service(hello)
+            .service(bust::api::auth::login_page)
+            .service(bust::api::auth::login)
+            .service(bust::api::auth::logout)
             // Admin
             .service(admin::jobs::api_get_job_names)
             .service(admin::jobs::api_get_log)

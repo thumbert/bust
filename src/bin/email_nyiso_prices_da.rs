@@ -6,7 +6,7 @@ use bust::{
     utils::send_email::*,
 };
 use clap::Parser;
-use jiff::{civil::Date, ZonedDateTime};
+use jiff::{ZonedDateTime, civil::Date};
 use log::info;
 use rust_decimal::prelude::ToPrimitive;
 

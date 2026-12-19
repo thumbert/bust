@@ -1,5 +1,5 @@
 use duckdb::{
-    arrow::array::StringArray, types::EnumType::UInt8, types::ValueRef, Connection, Result,
+    Connection, Result, arrow::array::StringArray, types::EnumType::UInt8, types::ValueRef,
 };
 use serde::{Deserialize, Serialize};
 

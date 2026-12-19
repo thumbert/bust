@@ -123,7 +123,9 @@ impl<I: IntervalTzLike, V: Clone> SeriesTz<I, V> {
             }
             // check that timezones match
             if self.0.last().unwrap().0.end().time_zone() != value.0.start().time_zone() {
-                panic!("The observation that you add should be in the same timezone as existing observations.")
+                panic!(
+                    "The observation that you add should be in the same timezone as existing observations."
+                )
             }
         }
         self.0.push(value);
@@ -262,7 +264,7 @@ where
     type Output = SeriesTz<I, V>;
     fn add(self, rhs: SeriesTz<I, V>) -> Self::Output {
         let merged = self.merge(rhs, JoinType::Inner);
-        SeriesTz(merged.into_iter().map(|z| (z.0, z.1 .0 + z.1 .1)).collect())
+        SeriesTz(merged.into_iter().map(|z| (z.0, z.1.0 + z.1.1)).collect())
     }
 }
 

@@ -23,7 +23,6 @@ pub fn is_columbus_day(day: &Date) -> bool {
     }
 }
 
-
 pub fn is_independence_day(day: &Date) -> bool {
     if day.month() == 7 {
         let mut candidate = date(day.year(), 7, 4);
@@ -41,9 +40,9 @@ pub fn is_independence_day(day: &Date) -> bool {
 /// If it falls on a Sunday, it's celebrated on the following Monday.  
 /// If it falls on a Saturday, it's celebrated on the preceding Friday.
 /// Is a Federal holiday but not a NERC holiday.
-/// 
-/// Not celebrated before 2021, return false before 2021. 
-/// 
+///
+/// Not celebrated before 2021, return false before 2021.
+///
 pub fn is_juneteenth(day: &Date) -> bool {
     if day.year() < 2021 {
         return false;
@@ -124,7 +123,7 @@ pub fn is_veterans_day(day: &Date) -> bool {
         let candidate = date(day.year(), 11, 11);
         if candidate.weekday() == Weekday::Sunday {
             return day.day() == 12;
-        } else if candidate.weekday() == Weekday::Saturday  {
+        } else if candidate.weekday() == Weekday::Saturday {
             return day.day() == 10;
         }
         candidate.day() == day.day()
@@ -132,7 +131,6 @@ pub fn is_veterans_day(day: &Date) -> bool {
         false
     }
 }
-
 
 /// Washington's birthday falls on the third Monday in Feb.  Is a Federal holiday but not a NERC holiday.
 pub fn is_washington_birthday(day: &Date) -> bool {
@@ -145,8 +143,6 @@ pub fn is_washington_birthday(day: &Date) -> bool {
         false
     }
 }
-
-
 
 /// Calculate the day of the month for a holiday that happens on a given week of the month AND
 /// a specific day of that week.  For example, for Labor Day, it's the first (week_of_month == 1)

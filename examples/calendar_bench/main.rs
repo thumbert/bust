@@ -1,8 +1,8 @@
 use std::time::Instant;
 
 use bust::{
-    time::calendar::{HolidayTrait, NercCalendar},
     interval::interval_base::DateExt,
+    time::calendar::{HolidayTrait, NercCalendar},
 };
 use jiff::civil::date;
 

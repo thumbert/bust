@@ -1,19 +1,18 @@
 use std::{error::Error, str::FromStr};
 
 use duckdb::{
-    arrow::array::StringArray, params, types::EnumType::UInt8, types::ValueRef, AccessMode, Config,
-    Connection, Result,
+    AccessMode, Config, Connection, Result, arrow::array::StringArray, params,
+    types::EnumType::UInt8, types::ValueRef,
 };
 use itertools::Itertools;
-use jiff::{civil::Date, tz::TimeZone, Timestamp, ToSpan, ZonedDateTime};
+use jiff::{Timestamp, ToSpan, ZonedDateTime, civil::Date, tz::TimeZone};
 
 use crate::db::isone::mis::sd_daasdt::{
     AssetType, ProductType, RowTab0, RowTab1, RowTab6, RowTab7, SdDaasdtArchive,
 };
 use actix_web::{
-    get,
+    HttpResponse, Responder, get,
     web::{self},
-    HttpResponse, Responder,
 };
 use serde::{Deserialize, Serialize};
 
@@ -29,6 +28,7 @@ struct DataQuery {
 /// http://127.0.0.1:8111/isone/mis/sd_daasdt/tab/5/start/2025-03-01/end/2025-03-03?version=99
 #[get("/isone/mis/sd_daasdt/tab/{tab}/start/{start}/end/{end}")]
 async fn api_tab_data(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(u8, Date, Date)>,
     query: web::Query<DataQuery>,
     db: web::Data<SdDaasdtArchive>,
@@ -78,8 +78,11 @@ struct DataQuery2 {
 }
 
 /// Daily charges to load
-#[get("/isone/mis/sd_daasdt/daily/charges/account_id/{account_id}/start/{start}/end/{end}/settlement/{settlement}")]
+#[get(
+    "/isone/mis/sd_daasdt/daily/charges/account_id/{account_id}/start/{start}/end/{end}/settlement/{settlement}"
+)]
 async fn api_daily_charges(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(usize, Date, Date, u8)>,
     query: web::Query<DataQuery2>,
     db: web::Data<SdDaasdtArchive>,
@@ -106,8 +109,11 @@ async fn api_daily_charges(
 }
 
 /// Daily credit to the assets
-#[get("/isone/mis/sd_daasdt/daily/asset_credits/account_id/{account_id}/start/{start}/end/{end}/settlement/{settlement}")]
+#[get(
+    "/isone/mis/sd_daasdt/daily/asset_credits/account_id/{account_id}/start/{start}/end/{end}/settlement/{settlement}"
+)]
 async fn api_daily_credits(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(usize, Date, Date, u8)>,
     query: web::Query<DataQuery2>,
     db: web::Data<SdDaasdtArchive>,
@@ -787,7 +793,11 @@ mod tests {
             "{}/isone/mis/sd_daasdt/daily/asset_credits/account_id/2/start/2024-11-15/end/2024-11-15/settlement/0",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let v: Vec<DailyCredit> = serde_json::from_str(&response).unwrap();
         assert_eq!(v.len(), 5);
         assert_eq!(v.first().unwrap().report_date, date(2024, 11, 15));
@@ -801,7 +811,11 @@ mod tests {
             "{}/isone/mis/sd_daasdt/daily/charges/account_id/2/start/2024-11-15/end/2024-11-15/settlement/0",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let v: Vec<DailyCharge> = serde_json::from_str(&response).unwrap();
         assert_eq!(v.len(), 8);
         assert_eq!(v.first().unwrap().report_date, date(2024, 11, 15));

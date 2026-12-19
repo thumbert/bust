@@ -1,6 +1,6 @@
 use duckdb::Connection;
 use itertools::Itertools;
-use jiff::{civil::*, tz, Timestamp, ZonedDateTime};
+use jiff::{Timestamp, ZonedDateTime, civil::*, tz};
 use log::{error, info};
 use reqwest::blocking::get;
 use rust_decimal::Decimal;

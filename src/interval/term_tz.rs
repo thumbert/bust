@@ -1,6 +1,6 @@
 use std::{fmt, str::FromStr};
 
-use jiff::{civil::date, tz::TimeZone, ToSpan, ZonedDateTime};
+use jiff::{ToSpan, ZonedDateTime, civil::date, tz::TimeZone};
 use serde::{Deserialize, Deserializer};
 
 use crate::interval::{

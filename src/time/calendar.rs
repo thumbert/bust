@@ -25,7 +25,6 @@ impl HolidayTrait for NercCalendar {
     }
 }
 
-
 pub struct FederalHolidayCalendar {}
 
 impl HolidayTrait for FederalHolidayCalendar {

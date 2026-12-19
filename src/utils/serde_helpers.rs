@@ -2,8 +2,8 @@ use std::fmt::{self};
 
 use jiff::ZonedDateTime;
 use serde::{
-    de::{self, Visitor},
     Deserializer, Serializer,
+    de::{self, Visitor},
 };
 
 pub fn serialize_zoned_as_offset<S>(z: &ZonedDateTime, serializer: S) -> Result<S::Ok, S::Error>

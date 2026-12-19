@@ -4,8 +4,8 @@ use std::{
     str::FromStr,
 };
 
-use duckdb::{params, Connection};
-use jiff::{civil::Date, Timestamp, ZonedDateTime};
+use duckdb::{Connection, params};
+use jiff::{Timestamp, ZonedDateTime, civil::Date};
 use log::{error, info};
 use serde::{Deserialize, Serialize};
 
@@ -745,12 +745,9 @@ mod tests {
     use std::{error::Error, str::FromStr};
 
     use csv::StringRecord;
-    use jiff::{civil::date, ZonedDateTime};
+    use jiff::{ZonedDateTime, civil::date};
 
-    use crate::db::{
-        isone::mis::sd_daasdt::*,
-        prod_db::ProdDb,
-    };
+    use crate::db::{isone::mis::sd_daasdt::*, prod_db::ProdDb};
 
     #[test]
     fn months_test() -> Result<(), Box<dyn Error>> {

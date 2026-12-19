@@ -30,10 +30,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         let file = archive.filename(&date) + ".gz";
         if !Path::new(&file).exists() {
             match archive.download_file(date) {
-                Ok(_) => info!(
-                    "Downloaded ISONE fuel mix file for {} successfully",
-                    date
-                ),
+                Ok(_) => info!("Downloaded ISONE fuel mix file for {} successfully", date),
                 Err(e) => error!("{:?}", e),
             }
         }

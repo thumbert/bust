@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use actix_web::{get, web, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, web};
 
 use crate::{
     api::isone::_api_isone_core::Market,
@@ -9,7 +9,7 @@ use crate::{
         isone::{dalmp_archive::IsoneDaLmpArchive, rtlmp_archive::IsoneRtLmpArchive},
     },
     interval::{
-        month::{month, Month},
+        month::{Month, month},
         month_tz::MonthTz,
         term::Term,
     },
@@ -19,7 +19,7 @@ use crate::{
 };
 use duckdb::{AccessMode, Connection, Result};
 use itertools::Itertools;
-use jiff::{civil::Date, tz::TimeZone, Timestamp, ToSpan, ZonedDateTime};
+use jiff::{Timestamp, ToSpan, ZonedDateTime, civil::Date, tz::TimeZone};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 
@@ -27,6 +27,7 @@ use crate::db::nyiso::dalmp::LmpComponent;
 
 #[get("/isone/prices/{market}/hourly/start/{start}/end/{end}")]
 async fn api_hourly_prices(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(Market, Date, Date)>,
     query: web::Query<LmpQuery>,
     db: web::Data<(IsoneDaLmpArchive, IsoneRtLmpArchive, BucketsArchive)>,
@@ -102,6 +103,7 @@ async fn api_hourly_prices(
 
 #[get("/isone/prices/{market}/daily/start/{start}/end/{end}")]
 async fn api_daily_prices(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(Market, Date, Date)>,
     query: web::Query<LmpQuery2>,
     db: web::Data<(IsoneDaLmpArchive, IsoneRtLmpArchive, BucketsArchive)>,
@@ -168,6 +170,7 @@ async fn api_daily_prices(
 
 #[get("/isone/prices/{market}/monthly/start/{start}/end/{end}")]
 async fn api_monthly_prices(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(Market, Month, Month)>,
     query: web::Query<LmpQuery2>,
     db: web::Data<(IsoneDaLmpArchive, IsoneRtLmpArchive, BucketsArchive)>,
@@ -232,6 +235,7 @@ async fn api_monthly_prices(
 
 #[get("/isone/prices/{market}")]
 async fn api_term_prices(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<Market>,
     query: web::Query<LmpQuery3>,
     db: web::Data<(IsoneDaLmpArchive, IsoneRtLmpArchive, BucketsArchive)>,
@@ -1076,7 +1080,11 @@ mod tests {
             "{}/isone/prices/da/hourly/start/2025-01-01/end/2025-01-05?ptids=4000,4001",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let vs: Vec<Row> = serde_json::from_str(&response).unwrap();
         assert_eq!(vs.len(), 720); // 2 locations x 3 components x 5 days x 24 hours = 720
         Ok(())
@@ -1090,7 +1098,11 @@ mod tests {
             env::var("RUST_SERVER").unwrap(),
         );
         // println!("{}", url);
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let vs: Vec<RowD> = serde_json::from_str(&response).unwrap();
         assert_eq!(vs.len(), 10); // 2 locations x 2 buckets x 5 days = 10
         Ok(())
@@ -1104,7 +1116,11 @@ mod tests {
             env::var("RUST_SERVER").unwrap(),
         );
         // println!("{}", url);
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let vs: Vec<RowM> = serde_json::from_str(&response).unwrap();
         assert_eq!(vs.len(), 48); // 2 locations x 2 buckets x 12 months = 48
         Ok(())
@@ -1118,7 +1134,11 @@ mod tests {
             env::var("RUST_SERVER").unwrap(),
         );
         // println!("{}", url);
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let vs: Vec<RowT> = serde_json::from_str(&response).unwrap();
         assert_eq!(vs.len(), 6); // 1 location x 2 buckets x 3 terms = 6
         assert_eq!(

@@ -1,4 +1,5 @@
 pub mod admin;
+pub mod auth;
 pub mod caiso;
 pub mod calendar;
 pub mod epa;

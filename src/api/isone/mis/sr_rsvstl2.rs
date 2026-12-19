@@ -1,10 +1,10 @@
 use std::error::Error;
 
-use duckdb::{params, AccessMode, Config, Connection, Result};
-use jiff::{civil::Date, tz::TimeZone, Timestamp, ToSpan, ZonedDateTime};
+use duckdb::{AccessMode, Config, Connection, Result, params};
+use jiff::{Timestamp, ToSpan, ZonedDateTime, civil::Date, tz::TimeZone};
 
 use crate::db::isone::mis::sr_rsvstl2::{RowTab3, SrRsvstl2Archive};
-use actix_web::{get, web, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, web};
 use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
@@ -19,6 +19,7 @@ struct DataQuery {
 /// http://127.0.0.1:8111/isone/mis/sr_rsvstl2/tab/3/start/2024-12-04/end/2024-12-08?version=99
 #[get("/isone/mis/sr_rsvstl2/tab/{tab}/start/{start}/end/{end}")]
 async fn api_tab_data(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(u8, Date, Date)>,
     query: web::Query<DataQuery>,
     db: web::Data<SrRsvstl2Archive>,
@@ -49,8 +50,11 @@ struct DataQuery2 {
     subaccount_id: Option<String>,
 }
 
-#[get("/isone/mis/sr_rsvstl2/daily/credits/account_id/{account_id}/start/{start}/end/{end}/settlement/{settlement}")]
+#[get(
+    "/isone/mis/sr_rsvstl2/daily/credits/account_id/{account_id}/start/{start}/end/{end}/settlement/{settlement}"
+)]
 async fn api_daily_credits(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(usize, Date, Date, u8)>,
     query: web::Query<DataQuery2>,
     db: web::Data<SrRsvstl2Archive>,
@@ -238,7 +242,11 @@ mod tests {
             "{}/isone/mis/sr_rsvstl2/daily/credits/account_id/2/start/2024-11-04/end/2024-12-08/settlement/0",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let v: Vec<DailyCredits> = serde_json::from_str(&response).unwrap();
         // println!("{:?}", v);
         assert_eq!(v.len(), 7);
@@ -249,7 +257,11 @@ mod tests {
             "{}/isone/mis/sr_rsvstl2/daily/credits/account_id/2/start/2024-11-04/end/2024-12-08/settlement/0?subaccount_id=9001",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let v: Vec<DailyCredits> = serde_json::from_str(&response).unwrap();
         assert_eq!(v.len(), 7);
         assert_eq!(v.first().unwrap().report_date, date(2024, 11, 15));

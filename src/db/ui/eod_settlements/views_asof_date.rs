@@ -7,10 +7,7 @@ use duckdb::Connection;
 use serde::{Deserialize, Serialize};
 use url::form_urlencoded;
 
-use jiff::{
-    civil::Date,
-    ToSpan,
-};
+use jiff::{ToSpan, civil::Date};
 
 #[derive(Clone)]
 pub struct UiEodSettlementsAsOfDateArchive {

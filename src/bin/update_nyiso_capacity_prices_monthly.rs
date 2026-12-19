@@ -5,7 +5,11 @@ use clap::Parser;
 use jiff::ZonedDateTime;
 
 #[derive(Parser, Debug)]
-#[command(version, about, long_about = "Update NYISO capacity prices monthly data (Rust).")]
+#[command(
+    version,
+    about,
+    long_about = "Update NYISO capacity prices monthly data (Rust)."
+)]
 struct Args {}
 
 /// Run every month on the 15th of the month

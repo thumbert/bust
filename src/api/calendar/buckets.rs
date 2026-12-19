@@ -9,10 +9,13 @@ use crate::{
     time::bucket::*,
     utils::lib_duckdb::open_with_retry,
 };
-use actix_web::{get, web, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, web};
 
 #[get("/calendar/buckets/all")]
-async fn api_get_all(db: web::Data<BucketsArchive>) -> impl Responder {
+async fn api_get_all(
+    _user: crate::api::auth::AuthenticatedUser,
+    db: web::Data<BucketsArchive>,
+) -> impl Responder {
     let conn = open_with_retry(
         &db.duckdb_path,
         8,
@@ -36,7 +39,10 @@ async fn api_get_all(db: web::Data<BucketsArchive>) -> impl Responder {
 type Out = Vec<(Bucket, TermTz, i32)>;
 
 #[get("/calendar/buckets/count_hours")]
-async fn api_count_hours(query: web::Query<ApiQuery>) -> impl Responder {
+async fn api_count_hours(
+    _user: crate::api::auth::AuthenticatedUser,
+    query: web::Query<ApiQuery>,
+) -> impl Responder {
     let buckets: Result<Vec<Bucket>, String> = query
         .buckets
         .split(',')
@@ -146,7 +152,11 @@ mod tests {
     fn api_status() -> Result<(), reqwest::Error> {
         dotenvy::from_path(Path::new(".env/test.env")).unwrap();
         let url = format!("{}/calendar/buckets/all", env::var("RUST_SERVER").unwrap(),);
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let names: Vec<String> = serde_json::from_str(&response).unwrap();
         assert!(names.contains(&"atc".to_string()));
         assert!(names.contains(&"2x16H".to_string()));
@@ -164,7 +174,11 @@ mod tests {
             "{}/calendar/buckets/count_hours?buckets=5x16,2x16H,7x8&terms=2022,Jan24",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let counts: Vec<(Bucket, TermTz, i32)> = serde_json::from_str(&response).unwrap();
         let x0 = counts
             .iter()

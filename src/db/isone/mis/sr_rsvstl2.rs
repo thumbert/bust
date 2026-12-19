@@ -2,8 +2,8 @@ use std::{error::Error, fs};
 
 use crate::interval::month::month;
 
-use duckdb::{params, Connection};
-use jiff::{civil::Date, Timestamp, ZonedDateTime};
+use duckdb::{Connection, params};
+use jiff::{Timestamp, ZonedDateTime, civil::Date};
 use log::{error, info};
 use serde::{Deserialize, Serialize};
 
@@ -220,7 +220,7 @@ impl MisArchive for SrRsvstl2Archive {
 mod tests {
     use std::error::Error;
 
-    use jiff::{civil::date, ZonedDateTime};
+    use jiff::{ZonedDateTime, civil::date};
 
     use crate::db::{isone::mis::lib_mis::*, prod_db::ProdDb};
 

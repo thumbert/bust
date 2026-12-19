@@ -1,5 +1,5 @@
 use flate2::read::GzDecoder;
-use jiff::{civil::*, Timestamp, ZonedDateTime};
+use jiff::{Timestamp, ZonedDateTime, civil::*};
 use log::{error, info};
 use rust_decimal::Decimal;
 use serde_json::Value;
@@ -172,7 +172,9 @@ WHERE NOT EXISTS (
                         Value::String(s) => s.parse()?,
                         _ => panic!("local_day field is no longer a string"),
                     };
-                    let strike_price_zoned: ZonedDateTime = match v["strike_price_timestamp"].clone() {
+                    let strike_price_zoned: ZonedDateTime = match v["strike_price_timestamp"]
+                        .clone()
+                    {
                         Value::String(s) => s.parse::<Timestamp>()?.in_tz("America/New_York")?,
                         _ => panic!("strike_price_timestamp field is no longer a string"),
                     };

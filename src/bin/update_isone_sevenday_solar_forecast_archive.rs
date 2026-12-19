@@ -1,8 +1,8 @@
 use std::error::Error;
 
 use bust::{db::prod_db::ProdDb, interval::month::Month};
-use duckdb::{params, Connection};
-use jiff::{civil::Date, ToSpan, ZonedDateTime};
+use duckdb::{Connection, params};
+use jiff::{ToSpan, ZonedDateTime, civil::Date};
 use log::{error, info};
 
 /// Insert today's report into the DB

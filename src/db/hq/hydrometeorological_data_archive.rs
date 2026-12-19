@@ -1,8 +1,8 @@
 use duckdb::Connection;
 use flate2::read::GzDecoder;
-use jiff::civil::*;
 use jiff::Timestamp;
 use jiff::ZonedDateTime;
+use jiff::civil::*;
 use log::error;
 use log::info;
 use serde::Serialize;
@@ -348,10 +348,10 @@ impl HqHydroDataArchive {
 #[cfg(test)]
 mod tests {
 
-    use jiff::{civil::date, ToSpan};
+    use jiff::civil::date;
     use std::error::Error;
 
-    use crate::db::prod_db::ProdDb;
+    use crate::{db::prod_db::ProdDb, interval::interval_base::DateExt};
 
     use super::*;
 
@@ -364,7 +364,8 @@ mod tests {
             .try_init();
         let archive = ProdDb::hq_hydro_data();
         // let days = vec![date(2024, 12, 4), date(2024, 12, 5), date(2024, 12, 6)];
-        let days = date(2024, 12, 8).series(1.day()).take(5).collect();
+        // let days = date(2024, 12, 4).series(1.day()).take(5).collect();
+        let days = date(2024, 12, 4).up_to(date(2026, 12, 13));
 
         archive.update_duckdb(days)
     }

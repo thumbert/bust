@@ -1,8 +1,8 @@
 use duckdb::Connection;
-use jiff::civil::*;
 use jiff::Timestamp;
 use jiff::ToSpan;
 use jiff::ZonedDateTime;
+use jiff::civil::*;
 use log::error;
 use log::info;
 use serde::Deserialize;

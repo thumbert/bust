@@ -1,34 +1,31 @@
 use std::time::Duration;
 
-use actix_web::{get, web, HttpResponse, Responder};
+use actix_web::{HttpResponse, Responder, get, web};
 
 use crate::{
-    api::{
-        caiso::_api_caiso_core::LmpComponent,
-        isone::_api_isone_core::Market,
-    },
-    time::bucket::{Bucket, BucketLike},
+    api::{caiso::_api_caiso_core::LmpComponent, isone::_api_isone_core::Market},
     db::{
         caiso::{dalmp_archive::*, rtlmp_archive::CaisoRtLmpArchive},
         calendar::buckets::BucketsArchive,
     },
     interval::{
-        month::{month, Month},
+        month::{Month, month},
         month_tz::MonthTz,
         term::Term,
     },
+    time::bucket::{Bucket, BucketLike},
     utils::lib_duckdb::open_with_retry,
-    utils::serde_helpers::{serialize_zoned_as_offset, deserialize_zoned_assume_la}
+    utils::serde_helpers::{deserialize_zoned_assume_la, serialize_zoned_as_offset},
 };
 use duckdb::{AccessMode, Connection, Result};
 use itertools::Itertools;
-use jiff::{civil::Date, Timestamp, ToSpan, ZonedDateTime};
+use jiff::{Timestamp, ToSpan, ZonedDateTime, civil::Date};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 
-
 #[get("/caiso/prices/{market}/hourly/start/{start}/end/{end}")]
 async fn api_hourly_prices(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(Market, Date, Date)>,
     query: web::Query<LmpQuery>,
     db: web::Data<(CaisoDaLmpArchive, CaisoRtLmpArchive, BucketsArchive)>,
@@ -75,7 +72,7 @@ async fn api_hourly_prices(
             LmpComponent::Lmp,
             LmpComponent::Mcc,
             LmpComponent::Mcl,
-            LmpComponent::Mghg
+            LmpComponent::Mghg,
         ]);
 
     let mut filter = QueryFilterBuilder::new()
@@ -148,6 +145,7 @@ pub struct RowH {
 
 #[get("/caiso/prices/{market}/daily/start/{start}/end/{end}")]
 async fn api_daily_prices(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(Market, Date, Date)>,
     query: web::Query<LmpQuery2>,
     db: web::Data<(CaisoDaLmpArchive, CaisoRtLmpArchive, BucketsArchive)>,
@@ -233,6 +231,7 @@ async fn api_daily_prices(
 
 #[get("/caiso/prices/{market}/monthly/start/{start}/end/{end}")]
 async fn api_monthly_prices(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<(Market, Month, Month)>,
     query: web::Query<LmpQuery2>,
     db: web::Data<(CaisoDaLmpArchive, CaisoRtLmpArchive, BucketsArchive)>,
@@ -312,6 +311,7 @@ async fn api_monthly_prices(
 
 #[get("/caiso/prices/{market}")]
 async fn api_term_prices(
+    _user: crate::api::auth::AuthenticatedUser,
     path: web::Path<Market>,
     query: web::Query<LmpQuery3>,
     db: web::Data<(CaisoDaLmpArchive, CaisoRtLmpArchive, BucketsArchive)>,
@@ -755,9 +755,9 @@ mod tests {
     use super::*;
     use crate::{
         api::caiso::lmp::RowH,
-        time::bucket::Bucket,
         db::prod_db::ProdDb,
         interval::{month::month, term::Term},
+        time::bucket::Bucket,
         utils::lib_duckdb::open_with_retry,
     };
 
@@ -895,7 +895,11 @@ mod tests {
             "{}/caiso/prices/da/hourly/start/2025-12-01/end/2025-12-02?node_ids=TH_NP16_GEN-APND,TH_SP15_GEN-APND&components=lmp,mcl",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let vs: Vec<RowH> = serde_json::from_str(&response).unwrap();
         assert_eq!(vs.len(), 96);
         Ok(())
@@ -909,7 +913,11 @@ mod tests {
             "{}/caiso/prices/da/hourly/start/2025-12-05/end/2025-12-06?node_ids=0096WD_7_N001&components=mghg",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let vs: Vec<RowH> = serde_json::from_str(&response).unwrap();
         println!("{:?}", vs);
         assert_eq!(vs.len(), 24);
@@ -923,7 +931,11 @@ mod tests {
             "{}/caiso/prices/da/daily/start/2025-12-01/end/2025-12-10?node_ids=TH_NP16_GEN-APND,TH_SP15_GEN-APND&buckets=Caiso6x16,Caiso1x16H,Caiso7x8",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let vs: Vec<RowD> = serde_json::from_str(&response).unwrap();
         assert_eq!(vs.len(), 20);
         Ok(())
@@ -936,7 +948,11 @@ mod tests {
             "{}/caiso/prices/da/monthly/start/2025-12/end/2026-01?node_ids=TH_NP16_GEN-APND,TH_SP15_GEN-APND&buckets=Caiso6x16,CaisoOffpeak",
             env::var("RUST_SERVER").unwrap(),
         );
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let vs: Vec<RowM> = serde_json::from_str(&response).unwrap();
         assert!(!vs.is_empty());
         Ok(())
@@ -950,7 +966,11 @@ mod tests {
             env::var("RUST_SERVER").unwrap(),
         );
         // println!("{}", url);
-        let response = reqwest::blocking::get(url)?.text()?;
+        let response = reqwest::blocking::Client::new()
+            .get(url)
+            .bearer_auth(crate::api::auth::test_live_token())
+            .send()?
+            .text()?;
         let vs: Vec<RowT> = serde_json::from_str(&response).unwrap();
         assert_eq!(vs.len(), 2); // 1 location x 2 buckets x 3 terms = 6
         assert_eq!(

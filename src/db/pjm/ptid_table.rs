@@ -8,9 +8,8 @@ use serde::{Deserialize, Serialize};
 use url::form_urlencoded;
 
 use convert_case::{Case, Casing};
-use jiff::{civil::Date, ToSpan};
+use jiff::{ToSpan, civil::Date};
 use std::str::FromStr;
-
 
 /// The DB is updated by hand with elec_server/sql/pjm/ptid_table.sql
 #[derive(Clone)]
@@ -18,7 +17,6 @@ pub struct PjmPtidTableArchive {
     pub base_dir: String,
     pub duckdb_path: String,
 }
-
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Record {
@@ -307,7 +305,8 @@ mod tests {
     #[test]
     fn test_get_data() -> Result<(), Box<dyn Error>> {
         let config = Config::default().access_mode(AccessMode::ReadOnly)?;
-        let conn = Connection::open_with_flags(ProdDb::pjm_ptid_table().duckdb_path, config).unwrap();
+        let conn =
+            Connection::open_with_flags(ProdDb::pjm_ptid_table().duckdb_path, config).unwrap();
         let filter = QueryFilterBuilder::new().build();
         let xs: Vec<Record> = get_data(&conn, &filter, Some(5)).unwrap();
         conn.close().unwrap();

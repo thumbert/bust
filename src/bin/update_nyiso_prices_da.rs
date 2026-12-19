@@ -3,7 +3,7 @@ use std::{env, error::Error, path::Path, time::Duration};
 use build_html::{Html, HtmlContainer, HtmlPage};
 use bust::{
     db::{nyiso::dalmp::NodeType, nyiso::lib_dam::is_dalmp_published, prod_db::ProdDb},
-    interval::month::{month, Month},
+    interval::month::{Month, month},
     utils::{lib_duckdb::open_with_retry, send_email::send_email},
 };
 use clap::Parser;

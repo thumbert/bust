@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use url::form_urlencoded;
 
 use jiff::Timestamp;
-use jiff::{tz::TimeZone, ZonedDateTime};
+use jiff::{ZonedDateTime, tz::TimeZone};
 use rust_decimal::Decimal;
 
 use log::error;
@@ -22,8 +22,8 @@ use std::path::Path;
 use std::process::Command;
 
 use crate::{
-    utils::serde_helpers::{deserialize_zoned_assume_ny, serialize_zoned_as_offset},
     interval::month::Month,
+    utils::serde_helpers::{deserialize_zoned_assume_ny, serialize_zoned_as_offset},
 };
 
 // 15-minute data for total electricity demand in Quebec from https://electricite-quebec.info/en#.

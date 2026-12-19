@@ -3,14 +3,14 @@ use std::{env, error::Error, path::Path};
 use bust::{
     api::isone::{
         _api_isone_core::Market,
-        lmp::{get_hourly_prices, Row},
+        lmp::{Row, get_hourly_prices},
     },
     db::{nyiso::dalmp::LmpComponent, prod_db::ProdDb},
     utils::{lib_duckdb::open_with_retry, send_email::*},
 };
 use clap::Parser;
 use duckdb::AccessMode;
-use jiff::{civil::Date, ZonedDateTime};
+use jiff::{ZonedDateTime, civil::Date};
 use log::info;
 use rust_decimal::prelude::ToPrimitive;
 use rust_decimal_macros::dec;
@@ -158,4 +158,3 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     Ok(())
 }
-

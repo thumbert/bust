@@ -9,10 +9,19 @@ To run one benchmark:
 
  To run a development server:
  ```bash
- cargo test
+ CARGO_BUILD_JOBS=1 cargo test -- --test-threads=1
+ CARGO_BUILD_JOBS=1 cargo test -- --test-threads=3
  cargo build --bin server_bust
  ./target/debug/server_bust --env=test
  ```
+
+The server expects `JWT_SECRET` (at least 32 bytes) and optionally `JWT_ISSUER`
+in the environment. Protected routes accept either a Bearer token or the
+`bust_auth` browser cookie. Visit `/auth/login` and paste a pre-issued JWT to
+create that cookie. Browser cookies are insecure over plain HTTP by default
+for local development; set `JWT_COOKIE_SECURE=true` when serving over HTTPS.
+
+I've generated the `BUST_TOKEN` using `test_issue_token()` in auth.rs
 
 
 To release a new version:

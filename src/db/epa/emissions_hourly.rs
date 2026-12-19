@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 use url::form_urlencoded;
 
 use convert_case::{Case, Casing};
-use jiff::{civil::Date, ToSpan};
+use jiff::{ToSpan, civil::Date};
 use rust_decimal::Decimal;
 use std::str::FromStr;
 

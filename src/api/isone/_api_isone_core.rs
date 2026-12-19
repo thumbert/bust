@@ -3,10 +3,7 @@ use std::{
     str::FromStr,
 };
 
-use serde::{
-    Deserialize, Deserializer, Serialize,
-};
-
+use serde::{Deserialize, Deserializer, Serialize};
 
 #[derive(Copy, Clone, Debug, PartialEq, Serialize)]
 pub enum Market {

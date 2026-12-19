@@ -1,13 +1,20 @@
 use jiff::{
-    ToSpan, civil::{self as jc, Date, date}, tz::TimeZone,
+    ToSpan,
+    civil::{self as jc, Date, date},
+    tz::TimeZone,
 };
-use pest::{iterators::Pair, Parser};
+use pest::{Parser, iterators::Pair};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::fmt::Formatter;
 
 use std::{error::Error, fmt, str::FromStr};
 
-use crate::interval::{interval_base::{DateExt, IntervalLike}, month_tz::MonthTz, term::Term, term_tz::TermTz};
+use crate::interval::{
+    interval_base::{DateExt, IntervalLike},
+    month_tz::MonthTz,
+    term::Term,
+    term_tz::TermTz,
+};
 
 use super::term::{ParseError, Rule, TermParser};
 
@@ -143,8 +150,9 @@ impl Month {
     pub fn to_zoned_term(&self, tz: TimeZone) -> TermTz {
         TermTz::new(
             self.start().date().to_zoned_date(tz.clone()),
-            self.end().date().to_zoned_date(tz.clone())
-        ).unwrap()
+            self.end().date().to_zoned_date(tz.clone()),
+        )
+        .unwrap()
     }
 }
 
@@ -372,9 +380,9 @@ pub fn process_month_us(token: Pair<'_, Rule>) -> Result<Month, ParseError> {
 mod tests {
     use std::error::Error;
 
-    use jiff::civil::{date, DateTime};
+    use jiff::civil::{DateTime, date};
 
-    use super::{month, Month};
+    use super::{Month, month};
 
     #[test]
     fn test_basic() -> Result<(), Box<dyn Error>> {

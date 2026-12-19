@@ -1,6 +1,6 @@
 use std::fmt::{self, Formatter};
 
-use jiff::{civil::DateTime, ToSpan, ZonedDateTime};
+use jiff::{ToSpan, ZonedDateTime, civil::DateTime};
 
 use crate::interval::interval_base::IntervalTzLike;
 

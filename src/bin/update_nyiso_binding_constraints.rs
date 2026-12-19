@@ -2,7 +2,7 @@ use std::{error::Error, path::Path};
 
 use bust::{
     db::prod_db::ProdDb,
-    interval::month::{month, Month},
+    interval::month::{Month, month},
 };
 use clap::Parser;
 use jiff::ZonedDateTime;

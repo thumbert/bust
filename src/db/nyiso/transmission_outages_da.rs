@@ -1,9 +1,9 @@
 use duckdb::Connection;
 use glob::glob;
-use jiff::civil::*;
 use jiff::Timestamp;
 use jiff::ToSpan;
 use jiff::ZonedDateTime;
+use jiff::civil::*;
 use log::error;
 use log::info;
 use serde::Deserialize;
@@ -19,7 +19,6 @@ use crate::db::nyiso::scheduled_outages::QueryOutages;
 use crate::elec::iso::ISONE;
 use crate::interval::month::Month;
 use crate::utils::serde_helpers::*;
-
 
 #[derive(Clone)]
 pub struct NyisoTransmissionOutagesDaArchive {

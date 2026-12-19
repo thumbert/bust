@@ -2,8 +2,8 @@
 // Created on 2025-12-15 with elec_server/utils/lib_duckdb_builder.dart
 
 use futures::StreamExt;
-use jiff::civil::Date;
 use jiff::ZonedDateTime;
+use jiff::civil::Date;
 use log::{error, info};
 use reqwest::get;
 use std::error::Error;
@@ -175,7 +175,10 @@ ORDER BY node_id, hour_beginning;
         let yyyymmdd = date.strftime("%Y%m%d");
         let start = date.at(0, 0, 0, 0).in_tz("America/Los_Angeles")?;
         let start_z = start.in_tz("UTC")?.strftime("%Y%m%dT%H:%M-0000");
-        let url = format!("https://oasis.caiso.com/oasisapi/SingleZip?resultformat=6&queryname=PRC_LMP&version=12&startdatetime={}T08:00-0000&enddatetime={}T08:00-0000&market_run_id=DAM&grp_type=ALL", start_z, start_z);
+        let url = format!(
+            "https://oasis.caiso.com/oasisapi/SingleZip?resultformat=6&queryname=PRC_LMP&version=12&startdatetime={}T08:00-0000&enddatetime={}T08:00-0000&market_run_id=DAM&grp_type=ALL",
+            start_z, start_z
+        );
         let resp = get(&url).await?;
         let stream = resp.bytes_stream();
         let mut reader = StreamReader::new(stream.map(|r| r.map_err(std::io::Error::other)));

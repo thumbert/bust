@@ -155,14 +155,11 @@ ORDER BY facility_id, unit_id, date;
     }
 }
 
-
-
-
 #[cfg(test)]
 mod tests {
+    use crate::{db::prod_db::ProdDb, interval::quarter::quarter};
     use log::info;
     use std::{error::Error, path::Path};
-    use crate::{db::prod_db::ProdDb, interval::quarter::quarter};
 
     #[test]
     #[ignore]

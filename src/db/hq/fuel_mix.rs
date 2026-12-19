@@ -20,7 +20,7 @@ use url::form_urlencoded;
 
 use crate::utils::serde_helpers::*;
 use jiff::Timestamp;
-use jiff::{tz::TimeZone, ZonedDateTime};
+use jiff::{ZonedDateTime, tz::TimeZone};
 
 use crate::interval::month::Month;
 
@@ -110,7 +110,7 @@ INSERT INTO fuel_mix
         Ok(())
     }
 
-    // I switched to this url which has data from 2024-01-01.  Issues with data at DST, some missing days, etc. 
+    // I switched to this url which has data from 2024-01-01.  Issues with data at DST, some missing days, etc.
     pub fn download_file(&self, date: Date) -> Result<(), Box<dyn Error>> {
         let url = format!(
             "https://electricite-quebec.info/api/generation?start_date={}&end_date={}",
@@ -167,32 +167,24 @@ INSERT INTO fuel_mix
     pub fn download_file2(&self) -> Result<(), Box<dyn Error>> {
         // this url has only the most recent 48 records, so not good for backfilling.
         // let _ = "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/production-electricite-quebec/records?limit=100&order_by=date";
-        // I switched to this url which has data from 2024-01-01
         let url = "https://donnees.hydroquebec.com/api/explore/v2.1/catalog/datasets/production-electricite-quebec/records?limit=100&order_by=date";
-        info!(
-            "Downloading HQ fuel mix data from url: {}",
-            url
-        );
+        info!("Downloading HQ fuel mix data from url: {}", url);
         let client = reqwest::blocking::Client::builder()
             .danger_accept_invalid_certs(false)
             .timeout(std::time::Duration::from_secs(30))
             .build()
             .expect("Failed to build HTTP client");
-        let resp = client
-            .get(url)
-            .send()
-            .expect("request failed");
+        let resp = client.get(url).send().expect("request failed");
 
         // let resp = reqwest::blocking::get(url).expect("request failed");
         let body = resp.text().expect("body invalid");
         let day = ZonedDateTime::now().date();
-        let path =         self.base_dir.to_owned()
+        let path = self.base_dir.to_owned()
             + "/Raw2/"
             + &day.year().to_string()
             + "/fuel_mix_"
             + &day.to_string()
-            + ".json"
-;
+            + ".json";
         let dir = Path::new(&path).parent().unwrap();
         let _ = fs::create_dir_all(dir);
         let mut out = File::create(&path).expect("failed to create file");
@@ -209,8 +201,6 @@ INSERT INTO fuel_mix
 
         Ok(())
     }
-
-
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

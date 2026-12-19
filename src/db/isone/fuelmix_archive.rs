@@ -1,5 +1,5 @@
-use jiff::civil::Date;
 use jiff::ZonedDateTime;
+use jiff::civil::Date;
 use log::{error, info};
 use std::error::Error;
 use std::path::Path;
@@ -152,7 +152,7 @@ mod tests {
             archive.download_missing_days(month)?;
             for day in month.days() {
                 info!("  updating day {}", day);
-                if day >= ZonedDateTime::now().date()  {
+                if day >= ZonedDateTime::now().date() {
                     // incomplete day, don't update
                     continue;
                 }

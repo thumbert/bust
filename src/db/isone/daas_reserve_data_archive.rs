@@ -1,6 +1,6 @@
-use duckdb::{params, Connection};
+use duckdb::{Connection, params};
 use flate2::read::GzDecoder;
-use jiff::{civil::*, Timestamp, ZonedDateTime};
+use jiff::{Timestamp, ZonedDateTime, civil::*};
 use log::{error, info};
 use rust_decimal::Decimal;
 use serde_json::Value;
