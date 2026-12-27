@@ -1,0 +1,108 @@
+use actix_web::{HttpResponse, Responder, get, web};
+use duckdb::AccessMode;
+use serde::Deserialize;
+use std::time::Duration;
+
+use crate::db::isone::monthly_asset_ncpc_archive::*;
+use crate::utils::lib_duckdb::open_with_retry;
+
+#[get("/isone/monthly_asset_ncpc")]
+pub async fn get_data_api(
+    _user: crate::api::auth::AuthenticatedUser,
+    query: web::Query<ApiQuery>,
+    data: web::Data<IsoneMonthlyAssetNcpcArchive>,
+) -> impl Responder {
+    let conn = open_with_retry(
+        &data.duckdb_path,
+        8,
+        Duration::from_millis(25),
+        AccessMode::ReadOnly,
+    );
+    if conn.is_err() {
+        return HttpResponse::InternalServerError().body(format!(
+            "Error opening DuckDB database at {}: {}",
+            data.duckdb_path,
+            conn.err().unwrap(),
+        ));
+    }
+    let conn = conn.unwrap();
+
+    let query_filter = query.to_query_filter();
+    match get_data(&conn, &query_filter, query._limit) {
+        Ok(records) => {
+            if records.len() > 100_000 {
+                HttpResponse::BadRequest()
+                    .body(format!("Query returned {} records, only a max of 100,000 are allowed.  Please narrow your query.", records.len()))
+            } else {
+                HttpResponse::Ok().json(records)
+            }
+        }
+        Err(e) => HttpResponse::InternalServerError().body(format!("Error querying data: {}", e)),
+    }
+}
+
+#[derive(Debug, Deserialize)]
+struct ApiQuery {
+    pub month: Option<i32>,
+    pub month_in: Option<String>,
+    pub month_gte: Option<i32>,
+    pub month_lte: Option<i32>,
+    pub asset_id: Option<i32>,
+    pub asset_id_in: Option<String>,
+    pub asset_id_gte: Option<i32>,
+    pub asset_id_lte: Option<i32>,
+    pub _limit: Option<usize>,
+}
+
+impl ApiQuery {
+    pub fn to_query_filter(&self) -> QueryFilter {
+        QueryFilter {
+            month: self.month,
+            month_in: self
+                .month_in
+                .as_ref()
+                .map(|s| s.split(',').map(|v| v.trim().parse().unwrap()).collect()),
+            month_gte: self.month_gte,
+            month_lte: self.month_lte,
+            asset_id: self.asset_id,
+            asset_id_in: self
+                .asset_id_in
+                .as_ref()
+                .map(|s| s.split(',').map(|v| v.trim().parse().unwrap()).collect()),
+            asset_id_gte: self.asset_id_gte,
+            asset_id_lte: self.asset_id_lte,
+        }
+    }
+}
+
+#[cfg(test)]
+mod api_tests {
+    use super::*;
+    use crate::db::prod_db::ProdDb;
+    use actix_web::{App, test, web};
+
+    #[actix_web::test]
+    async fn test_get_data_api() {
+        let data = web::Data::new(ProdDb::isone_monthly_asset_ncpc());
+        let app = test::init_service(
+            App::new()
+                .app_data(web::Data::new(crate::api::auth::test_config()))
+                .app_data(data.clone())
+                .service(get_data_api),
+        )
+        .await;
+        let params = QueryFilterBuilder::new().build().to_query_url();
+        let uri = format!("/isone/monthly_asset_ncpc?{}&_limit=5", params);
+        let req = test::TestRequest::get()
+            .insert_header((
+                "Authorization",
+                format!("Bearer {}", crate::api::auth::test_token()),
+            ))
+            .uri(&uri)
+            .to_request();
+        let resp = test::call_service(&app, req).await;
+        assert!(resp.status().is_success());
+        let rs: Vec<Record> = test::read_body_json(resp).await;
+        assert_eq!(rs.len(), 5);
+    }
+}

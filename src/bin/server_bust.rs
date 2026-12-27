@@ -10,13 +10,7 @@ use bust::db::prod_db::ProdDb;
 use clap::Parser;
 use env_logger::Env;
 
-// extern crate r2d2;
-// extern crate r2d2_duckdb;
 extern crate duckdb;
-
-// use std::thread;
-// use r2d2_duckdb::DuckDBConnectionManager;
-// type DbPool = r2d2::Pool<DuckDBConnectionManager>;
 
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None)]
@@ -39,10 +33,6 @@ async fn main() -> std::io::Result<()> {
         "test" => env_logger::init_from_env(Env::default().default_filter_or("debug")),
         _ => panic!("Invalid environment"),
     }
-
-    // See https://actix.rs/docs/databases/  Not working well with DuckDb (yet)
-    // let manager = DuckDBConnectionManager::file("/home/adrian/Downloads/Archive/IsoExpress/Capacity/HistoricalBidsOffers/MonthlyAuction/mra.duckdb");
-    // let pool = r2d2::Pool::builder().build(manager).unwrap();
 
     dotenvy::from_path(Path::new(format!(".env/{}.env", args.env).as_str())).unwrap();
     let port = match args.env.as_str() {
@@ -88,6 +78,8 @@ async fn main() -> std::io::Result<()> {
             .app_data(Data::new(ProdDb::isone_masked_daas_offers()))
             .app_data(Data::new(ProdDb::isone_masked_demand_bids()))
             .app_data(Data::new(ProdDb::isone_masked_da_energy_offers()))
+            .app_data(Data::new(ProdDb::isone_monthly_asset_ncpc()))
+            .app_data(Data::new(ProdDb::isone_outages()))
             .app_data(Data::new(ProdDb::isone_participants_archive()))
             .app_data(Data::new(ProdDb::isone_ptid_table_archive()))
             .app_data(Data::new(ProdDb::isone_ttc()))
@@ -172,6 +164,8 @@ async fn main() -> std::io::Result<()> {
             .service(isone::mis::sr_rsvcharge2::api_tab_data)
             .service(isone::mis::sr_rsvstl2::api_daily_credits)
             .service(isone::mis::sr_rsvstl2::api_tab_data)
+            .service(isone::monthly_asset_ncpc::get_data_api)
+            .service(isone::outages::get_data_api)
             .service(isone::participant_list::get_data_api)
             .service(isone::ptid_table::get_data_api)
             .service(isone::ttc::get_data_api)

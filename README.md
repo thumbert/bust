@@ -17,11 +17,13 @@ To run one benchmark:
 
 The server expects `JWT_SECRET` (at least 32 bytes) and optionally `JWT_ISSUER`
 in the environment. Protected routes accept either a Bearer token or the
-`bust_auth` browser cookie. Visit `/auth/login` and paste a pre-issued JWT to
-create that cookie. Browser cookies are insecure over plain HTTP by default
-for local development; set `JWT_COOKIE_SECURE=true` when serving over HTTPS.
+`bust_auth` browser cookie. 
 
-I've generated the `BUST_TOKEN` using `test_issue_token()` in auth.rs
+I've generated the `BUST_TOKEN` using `test_issue_token()` in auth.rs.  You can 
+use that in your client code.   
+
+To view the json responses in the browser, you need to authenticate by storing a cookie in the browser.  Visit `/auth/login` and paste a pre-issued JWT to create that cookie. Browser cookies are insecure over plain HTTP by default for local development; set `JWT_COOKIE_SECURE=true` when serving over HTTPS.
+
 
 
 To release a new version:

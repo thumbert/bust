@@ -6,6 +6,8 @@ pub mod ftr;
 pub mod lmp;
 pub mod masked;
 pub mod mis;
+pub mod monthly_asset_ncpc;
+pub mod outages;
 pub mod participant_list;
 pub mod ptid_table;
 pub mod ttc;
