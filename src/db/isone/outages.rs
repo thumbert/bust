@@ -778,7 +778,7 @@ mod tests {
         dotenvy::from_path(Path::new(".env/test.env")).unwrap();
         let archive = ProdDb::isone_outages();
 
-        let months = month(2026, 12).up_to(month(2026, 12)).unwrap();
+        let months = month(2026, 1).up_to(month(2026, 11)).unwrap();
         for month in months {
             archive.download_missing_days(month)?;
             archive.update_duckdb(&month)?;

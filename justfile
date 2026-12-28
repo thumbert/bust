@@ -62,6 +62,14 @@ update_isone_masked_dbs:
     cargo build --bin update_isone_masked_dbs --release 
     cp ./target/release/update_isone_masked_dbs ~/Software
 
+update_isone_monthly_asset_ncpc:
+    cargo build --bin update_isone_monthly_asset_ncpc --release 
+    cp ./target/release/update_isone_monthly_asset_ncpc ~/Software
+
+update_isone_outages:
+    cargo build --bin update_isone_outages --release 
+    cp ./target/release/update_isone_outages ~/Software
+
 update_isone_prices_da:
     cargo build --bin update_isone_prices_da --release 
     cp ./target/release/update_isone_prices_da ~/Software
