@@ -120,21 +120,22 @@ CREATE TABLE IF NOT EXISTS gen_by_fuel (
     hour_beginning TIMESTAMP NOT NULL,    
     fuel_type ENUM('NUCLEAR', 'GAS', 'HYDRO', 'WIND', 'SOLAR', 'BIOFUEL', 'OTHER') NOT NULL,
     output_quality INT1 NOT NULL,
-    mw UINT16,
+    mw UINT16
 );
 
 CREATE TEMPORARY TABLE tmp
 AS
     SELECT 
         hour_beginning, fuel_type, output_quality, mw
-    FROM read_csv('{}/year/PUB_GenOutputbyFuelHourly_{}.csv.gz', 
+    FROM read_csv('{}/year/PUB_GenOutputbyFuelHourly_{}.csv.gz',
     columns = {{
-        'hour_beginning': "TIMESTAMP NOT NULL",
-        'fuel_type': "VARCHAR NOT NULL",
-        'output_quality': "INT1 NOT NULL",
-        'mw': "UINT16"
+        'hour_beginning': 'TIMESTAMP NOT NULL',
+        'fuel_type': 'ENUM(''NUCLEAR'', ''GAS'', ''HYDRO'', ''WIND'', ''SOLAR'', ''BIOFUEL'', ''OTHER'', ''CONTROL ACTIONS'') NOT NULL',
+        'output_quality': 'INT1 NOT NULL',
+        'mw': 'UINT16'
         }}
     )
+    WHERE fuel_type != 'CONTROL ACTIONS'
 ;
 
 INSERT INTO gen_by_fuel BY NAME
@@ -263,10 +264,10 @@ mod tests {
         dotenvy::from_path(Path::new(".env/test.env")).unwrap();
 
         let archive = ProdDb::ieso_generation_output_by_fuel();
-        let term = "Cal15-Cal25".parse::<Term>().unwrap();
+        let term = "Cal26-Cal26".parse::<Term>().unwrap();
         for year in term.years() {
             // archive.download_file(year)?;
-            archive.make_gzfile_for_year(year)?;
+            // archive.make_gzfile_for_year(year)?;
             archive.update_duckdb(year)?;
         }
         Ok(())
@@ -294,7 +295,7 @@ mod tests {
     fn download_file() -> Result<(), Box<dyn Error>> {
         // dotenvy::from_path(Path::new(".env/test.env")).unwrap();
         let archive = ProdDb::ieso_generation_output_by_fuel();
-        let term = "Cal15-Cal24".parse::<Term>().unwrap();
+        let term = "Cal25-Cal26".parse::<Term>().unwrap();
         for year in term.years() {
             archive.download_file(year)?;
         }

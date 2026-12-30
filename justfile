@@ -34,6 +34,10 @@ update_hq_total_demand:
     cargo build --bin update_hq_total_demand --release
     cp ./target/release/update_hq_total_demand ~/Software
 
+update_ieso_fuel_mix:
+    cargo build --bin update_ieso_fuel_mix --release 
+    cp ./target/release/update_ieso_fuel_mix ~/Software
+
 update_ieso_prices_da:
     cargo build --bin update_ieso_prices_da --release 
     cp ./target/release/update_ieso_prices_da ~/Software

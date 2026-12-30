@@ -11,3 +11,4 @@ pub mod nrc;
 pub mod nyiso;
 pub mod pjm;
 pub mod ui;
+pub mod weather;

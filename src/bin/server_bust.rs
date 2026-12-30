@@ -108,6 +108,7 @@ async fn main() -> std::io::Result<()> {
             .app_data(Data::from(
                 Arc::new(ProdDb {}) as Arc<dyn EpaEmissionsDbProvider>
             ))
+            .app_data(Data::new(ProdDb::weather_canada_daily()))
             .service(hello)
             .service(bust::api::auth::login_page)
             .service(bust::api::auth::login)
@@ -193,6 +194,8 @@ async fn main() -> std::io::Result<()> {
             .service(bust::api::ui::eod_settlements::views_asof_date::get_data_api)
             .service(bust::api::ui::eod_settlements::views_asof_date::get_users_views)
             .service(bust::api::ui::eod_settlements::views_asof_date::post_data_api)
+            // Weather
+            .service(bust::api::weather::canada_daily::get_data_api)
     })
     .bind(("127.0.0.1", port))?
     // .bind(("0.0.0.0", args.port))? // use this if you want to allow all connections
