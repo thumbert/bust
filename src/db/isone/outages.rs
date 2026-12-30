@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS outages (
     planned_end TIMESTAMPTZ NOT NULL,
     actual_start TIMESTAMPTZ,
     actual_end TIMESTAMPTZ,
-    status ENUM('Approved', 'Implemented', 'Interim Approved', 'Negotiate', 'Study', 'Submitted') NOT NULL,
+    status ENUM('Approved', 'Implemented', 'Interim Approved', 'Negotiate', 'Preliminary', 'Study', 'Submitted') NOT NULL,
     request_type VARCHAR NOT NULL,
     is_economic BOOLEAN,
     is_overrun BOOLEAN
@@ -89,7 +89,7 @@ AS (
         json_extract_string(outage, '$.ActStart')::TIMESTAMPTZ AS actual_start,
         json_extract_string(outage, '$.ActEnd')::TIMESTAMPTZ AS actual_end,
         json_extract_string(outage, '$.Status')::ENUM(
-            'Approved', 'Implemented', 'Interim Approved', 'Negotiate', 'Study', 'Submitted'
+            'Approved', 'Implemented', 'Interim Approved', 'Negotiate', 'Preliminary', 'Study', 'Submitted'
         ) AS status,
         json_extract_string(outage, '$.ReqType')::VARCHAR AS request_type,
         CASE upper(trim(json_extract_string(outage, '$.EcoFlag')))
@@ -297,6 +297,7 @@ pub enum Status {
     Implemented,
     InterimApproved,
     Negotiate,
+    Preliminary,
     Study,
     Submitted,
 }
@@ -309,6 +310,7 @@ impl std::str::FromStr for Status {
             "IMPLEMENTED" => Ok(Status::Implemented),
             "INTERIM_APPROVED" => Ok(Status::InterimApproved),
             "NEGOTIATE" => Ok(Status::Negotiate),
+            "PRELIMINARY" => Ok(Status::Preliminary),
             "STUDY" => Ok(Status::Study),
             "SUBMITTED" => Ok(Status::Submitted),
             _ => Err(format!("Invalid value for Status: {}", s)),
@@ -323,6 +325,7 @@ impl std::fmt::Display for Status {
             Status::Implemented => write!(f, "Implemented"),
             Status::InterimApproved => write!(f, "Interim Approved"),
             Status::Negotiate => write!(f, "Negotiate"),
+            Status::Preliminary => write!(f, "Preliminary"),
             Status::Study => write!(f, "Study"),
             Status::Submitted => write!(f, "Submitted"),
         }
@@ -339,6 +342,7 @@ impl serde::Serialize for Status {
             Status::Implemented => "Implemented",
             Status::InterimApproved => "Interim Approved",
             Status::Negotiate => "Negotiate",
+            Status::Preliminary => "Preliminary",
             Status::Study => "Study",
             Status::Submitted => "Submitted",
         };

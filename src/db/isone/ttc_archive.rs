@@ -2,8 +2,12 @@
 // Created on 2026-08-15 with Dart package reduct
 
 use std::collections::HashMap;
+use std::fs::File;
+use std::io::Cursor;
 
 use duckdb::Connection;
+use flate2::{Compression, write::GzEncoder};
+use reqwest::blocking::Client;
 use serde::{Deserialize, Serialize};
 use url::form_urlencoded;
 
@@ -13,7 +17,6 @@ use jiff::Timestamp;
 use jiff::{ZonedDateTime, tz::TimeZone};
 use std::str::FromStr;
 
-use itertools::Itertools;
 use jiff::civil::*;
 use log::error;
 use log::info;
@@ -126,28 +129,32 @@ DO UPDATE SET mw = EXCLUDED.mw;
     }
 
     pub fn download_days(&self, days: Vec<Date>) -> Result<(), Box<dyn Error>> {
-        if days.first().unwrap().year() != days.last().unwrap().year() {
-            return Err("All days must be in the same year".into());
+        if days.is_empty() {
+            return Err("At least one day is required".into());
         }
-        let dir = format!("{}/Raw/{}", self.base_dir, days.first().unwrap().year());
-        let _ = fs::create_dir_all(&dir);
 
-        let mut out = Command::new("python3")
-            .args([
-                &format!(
-                    "{}/bin/python/isone_ttc_download.py",
-                    std::env::var("DIR_ELEC_SERVER").unwrap()
-                ),
-                &format!(
-                    "--days={}",
-                    days.iter().map(|e| e.strftime("%Y%m%d")).join(",")
-                ),
-            ])
-            .current_dir(&dir)
-            .stdout(std::process::Stdio::inherit())
-            .spawn()
-            .expect("downloads failed");
-        let _ = out.wait();
+        let client = Client::builder().cookie_store(true).build()?;
+        client
+            .get("https://www.iso-ne.com/isoexpress/web/reports/operations/-/tree/ttc-tables")
+            .send()?
+            .error_for_status()?;
+
+        for day in days {
+            let day_string = day.strftime("%Y%m%d").to_string();
+            let dir = format!("{}/Raw/{}", self.base_dir, day.year());
+            fs::create_dir_all(&dir)?;
+            let url = format!(
+                "https://www.iso-ne.com/transform/csv/totaltransfercapability?start={day_string}"
+            );
+            let mut body = Cursor::new(client.get(url).send()?.error_for_status()?.bytes()?);
+            let path = format!("{dir}/ttc_{day_string}.csv.gz");
+            let file = File::create(&path)?;
+            let mut encoder = GzEncoder::new(file, Compression::default());
+            std::io::copy(&mut body, &mut encoder)?;
+            encoder.finish()?;
+            info!("Downloaded {}", path);
+        }
+
         Ok(())
     }
 
@@ -156,7 +163,7 @@ DO UPDATE SET mw = EXCLUDED.mw;
         let days = month.days();
         let mut missing_days: Vec<Date> = Vec::new();
         for day in days {
-            let file = self.filename(day);
+            let file = self.filename(day) + ".gz";
             if !Path::new(&file).exists() {
                 missing_days.push(day);
             }
@@ -629,6 +636,17 @@ mod tests {
         }
         assert!(!entries.is_empty());
         Ok(())
+    }
+
+    #[test]
+    fn download_days_rejects_empty_input() {
+        let archive = IsoneTtcArchive {
+            base_dir: String::new(),
+            duckdb_path: String::new(),
+        };
+
+        let error = archive.download_days(Vec::new()).unwrap_err();
+        assert_eq!(error.to_string(), "At least one day is required");
     }
 
     #[ignore]

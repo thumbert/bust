@@ -31,10 +31,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     ];
 
     for climate_id in ids {
-        let archive = ProdDb::weather_canada_daily(climate_id);
+        let archive = ProdDb::weather_canada_daily();
         for year in &years {
-            archive.download_file(*year)?;
-            archive.update_duckdb(*year)?;
+            archive.download_file(climate_id,*year)?;
+            archive.update_duckdb(climate_id, *year)?;
         }
     }
 
