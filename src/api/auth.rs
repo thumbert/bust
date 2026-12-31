@@ -18,14 +18,24 @@ pub struct JwtConfig {
     pub secret: String,
     pub issuer: String,
     pub secure_cookie: bool,
+    pub auth_required: bool,
 }
 
 impl JwtConfig {
     pub fn from_env() -> Result<Self, Box<dyn StdError>> {
-        let secret = env::var("JWT_SECRET")?;
-        if secret.len() < 32 {
-            return Err("JWT_SECRET must be at least 32 bytes".into());
-        }
+        let auth_required = env::var("AUTH_REQUIRED")
+            .unwrap_or_else(|_| "true".into())
+            .parse()
+            .map_err(|_| "AUTH_REQUIRED must be true or false")?;
+        let secret = if auth_required {
+            let secret = env::var("JWT_SECRET")?;
+            if secret.len() < 32 {
+                return Err("JWT_SECRET must be at least 32 bytes".into());
+            }
+            secret
+        } else {
+            env::var("JWT_SECRET").unwrap_or_default()
+        };
 
         Ok(Self {
             secret,
@@ -34,6 +44,7 @@ impl JwtConfig {
                 .unwrap_or_else(|_| "false".into())
                 .parse()
                 .map_err(|_| "JWT_COOKIE_SECURE must be true or false")?,
+            auth_required,
         })
     }
 }
@@ -63,6 +74,16 @@ fn authenticate(req: &HttpRequest) -> Result<AuthenticatedUser, Error> {
     let config = req
         .app_data::<Data<JwtConfig>>()
         .ok_or_else(|| error::ErrorInternalServerError("JWT configuration is unavailable"))?;
+
+    if !config.auth_required {
+        return Ok(AuthenticatedUser {
+            claims: Claims {
+                sub: "anonymous".into(),
+                iss: config.issuer.clone(),
+                exp: usize::MAX,
+            },
+        });
+    }
 
     let token = if let Some(authorization) = req.headers().get("Authorization") {
         let authorization = authorization
@@ -102,6 +123,7 @@ pub(crate) fn test_config() -> JwtConfig {
         secret: "a-test-secret-that-is-at-least-32-bytes".into(),
         issuer: "bust-api-test".into(),
         secure_cookie: false,
+        auth_required: true,
     }
 }
 
@@ -250,6 +272,7 @@ mod tests {
             secret: "a-test-secret-that-is-at-least-32-bytes".into(),
             issuer: "bust-api-test".into(),
             secure_cookie: false,
+            auth_required: true,
         };
         let token = issue_token("test-user", &config, 300).unwrap();
         let app = actix_test::init_service(
@@ -303,5 +326,23 @@ mod tests {
         let response = actix_test::call_service(&app, request).await;
 
         assert_eq!(response.status(), actix_web::http::StatusCode::UNAUTHORIZED);
+    }
+
+    #[actix_web::test]
+    async fn route_allows_missing_token_when_authentication_is_disabled() {
+        let mut config = test_config();
+        config.auth_required = false;
+        let app =
+            actix_test::init_service(App::new().app_data(Data::new(config)).service(protected))
+                .await;
+
+        let request = actix_test::TestRequest::get()
+            .uri("/protected")
+            .to_request();
+        let response = actix_test::call_service(&app, request).await;
+
+        assert_eq!(response.status(), actix_web::http::StatusCode::OK);
+        let body = actix_test::read_body(response).await;
+        assert_eq!(body, "anonymous");
     }
 }

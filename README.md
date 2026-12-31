@@ -16,8 +16,13 @@ To run one benchmark:
  ```
 
 The server expects `JWT_SECRET` (at least 32 bytes) and optionally `JWT_ISSUER`
-in the environment. Protected routes accept either a Bearer token or the
-`bust_auth` browser cookie. 
+in the environment. Routes accept either a Bearer token or the `bust_auth`
+browser cookie. Authentication is enabled by default.
+
+For a deployment where the API is trusted and authentication is unnecessary,
+set `AUTH_REQUIRED=false`. The same routes can then be called without a token
+or cookie, and `JWT_SECRET` is not required. Keep the default `AUTH_REQUIRED=true`
+when the API is reachable by untrusted clients.
 
 I've generated the `BUST_TOKEN` using `test_issue_token()` in auth.rs.  You can 
 use that in your client code.   

@@ -97,6 +97,7 @@ mod tests {
             secret: "a-test-secret-that-is-at-least-32-bytes".into(),
             issuer: "bust-api-test".into(),
             secure_cookie: false,
+            auth_required: true,
         };
         let token = issue_token("test-user", &jwt, 300).unwrap();
 
