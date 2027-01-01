@@ -4,6 +4,11 @@ TODO:
 - Experiment connecting Dart to Rust via FFI 
 - Fix ISONE TTC api, don't like it.  Make it work for NECEC too. 
 
+## 2027-01-01
+- Secure api.polywatt.us 
+- Use reduct to rewrite the ieso/fuelmix db and api.  Add to the server. 
+- Fix a bug with parsing quarter in iso format. 
+
 ## 2026-12-31
 - Made server authentication optional
 

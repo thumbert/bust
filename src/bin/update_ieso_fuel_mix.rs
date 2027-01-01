@@ -30,7 +30,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     };
     let year2 = today.year() - 2000;
 
-    let archive = ProdDb::ieso_generation_output_by_fuel();
+    let archive = ProdDb::ieso_fuel_mix();
     let term = format!("Cal{}-Cal{}", year1, year2)
         .parse::<Term>()
         .unwrap();
@@ -45,7 +45,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let outdir = format!("{}/docs/projects/ieso_fuel_mix/data", public_root);
     fs::create_dir_all(&outdir)?;
     let sql = format!(
-        "COPY gen_by_fuel TO '{}/fuel_mix.parquet' \
+        "COPY fuel_mix TO '{}/fuel_mix.parquet' \
          (FORMAT parquet, OVERWRITE_OR_IGNORE true);",
         outdir
     );

@@ -22,7 +22,7 @@ struct Args {
 
 #[get("/")]
 async fn hello(_user: bust::api::auth::AuthenticatedUser) -> impl Responder {
-    HttpResponse::Ok().body("Hello world!  This is a Rust server.")
+    HttpResponse::Ok().body("Hello visitor!")
 }
 
 #[actix_web::main]
@@ -57,6 +57,7 @@ async fn main() -> std::io::Result<()> {
             .app_data(Data::new(ProdDb::caiso_dalmp()))
             .app_data(Data::new(ProdDb::caiso_public_bids()))
             .app_data(Data::new(ProdDb::ieso_dalmp_nodes()))
+            .app_data(Data::new(ProdDb::ieso_fuel_mix()))
             .app_data(Data::new((
                 ProdDb::caiso_dalmp(),
                 ProdDb::caiso_rtlmp(),
@@ -139,6 +140,7 @@ async fn main() -> std::io::Result<()> {
             .service(ieso::node_table::api_get_all)
             .service(ieso::dalmp::api_hourly_prices)
             .service(ieso::dalmp::api_daily_prices)
+            .service(ieso::fuel_mix::get_data_api)
             // ISONE
             .service(isone::actual_interchange::api_actual_flows)
             .service(isone::binding_constraints_da::get_data_api)

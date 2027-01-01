@@ -100,7 +100,7 @@ fn authenticate(req: &HttpRequest) -> Result<AuthenticatedUser, Error> {
     } else {
         req.cookie(AUTH_COOKIE)
             .map(|cookie| cookie.value().to_owned())
-            .ok_or_else(|| error::ErrorUnauthorized("Missing authentication token"))?
+            .ok_or_else(|| error::ErrorUnauthorized("Missing authentication token.  Enter one at /auth/login"))?
     };
 
     let claims = validate_token(token.as_str(), config)

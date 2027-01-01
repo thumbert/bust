@@ -37,7 +37,9 @@ oct = {^"Oct" ~ !ASCII_ALPHA | ^"October"}
 nov = {^"Nov" ~ !ASCII_ALPHA | ^"November"}
 dec = {^"Dec" ~ !ASCII_ALPHA | ^"December"}
 
-quarter = {"Q" ~ ("1" | "2" | "3" | "4") ~ ("," | " ") ~ " "? ~ (year | yy)}
+quarter = {quarter_iso | quarter_txt}
+quarter_iso = {year ~ "-Q" ~ ("1" | "2" | "3" | "4")}
+quarter_txt = {"Q" ~ ("1" | "2" | "3" | "4") ~ ("," | " ") ~ " "? ~ (year | yy)}
 cal = {((("CAL" | "Cal") ~ " "?) ~  (year | yy)) | year}
 
 dd = {ASCII_DIGIT{1,2}}

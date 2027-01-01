@@ -27,15 +27,13 @@ pub struct WeatherCanadaDailyArchive {
 impl WeatherCanadaDailyArchive {
     /// Return the csv file for the year.  daily_6158733_2010.csv.gz
     pub fn filename(&self, climate_id: i32, year: i16) -> String {
-        self.base_dir.to_owned()
-            + "/daily_"
-            + &climate_id.to_string()
-            + "_"
-            + &year.to_string()
-            + ".csv"
+        format!(
+            "{}/{}/daily_{}_{}.csv",
+            self.base_dir, climate_id, climate_id, year
+        )
     }
 
-    /// Upload one year of datato DuckDB.
+    /// Upload one year of data to DuckDB.
     ///  
     pub fn update_duckdb(&self, climate_id: i32, year: i16) -> Result<(), Box<dyn Error>> {
         info!("inserting data for {}, year {} ...", climate_id, year);
@@ -401,10 +399,12 @@ mod tests {
         dotenvy::from_path(Path::new(".env/test.env")).unwrap();
         let archive = ProdDb::weather_canada_daily();
 
-        let years = 2010..=2010;
+        let climate_id = 6158733; // Toronto
+
+        let years = 2011..=2026;
         for year in years {
-            // archive.download_file(year)?;
-            archive.update_duckdb(6158733, year)?;
+            archive.download_file(climate_id, year)?;
+            archive.update_duckdb(climate_id, year)?;
         }
         Ok(())
     }
@@ -412,9 +412,8 @@ mod tests {
     #[test]
     fn test_get_data() -> Result<(), Box<dyn Error>> {
         let config = Config::default().access_mode(AccessMode::ReadOnly)?;
-        let conn =
-            Connection::open_with_flags(ProdDb::weather_canada_daily().duckdb_path, config)
-                .unwrap();
+        let conn = Connection::open_with_flags(ProdDb::weather_canada_daily().duckdb_path, config)
+            .unwrap();
         let filter = QueryFilterBuilder::new().build();
         let xs: Vec<Record> = get_data(&conn, &filter, Some(5)).unwrap();
         conn.close().unwrap();

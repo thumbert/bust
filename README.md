@@ -27,7 +27,10 @@ when the API is reachable by untrusted clients.
 I've generated the `BUST_TOKEN` using `test_issue_token()` in auth.rs.  You can 
 use that in your client code.   
 
-To view the json responses in the browser, you need to authenticate by storing a cookie in the browser.  Visit `/auth/login` and paste a pre-issued JWT to create that cookie. Browser cookies are insecure over plain HTTP by default for local development; set `JWT_COOKIE_SECURE=true` when serving over HTTPS.
+**To view the json responses in the browser, you need to authenticate by storing a 
+cookie in the browser.  Visit `/auth/login` and paste a pre-issued JWT to create 
+that cookie. Browser cookies are insecure over plain HTTP by default for local 
+development; set `JWT_COOKIE_SECURE=true` when serving over HTTPS.**
 
 
 

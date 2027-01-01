@@ -452,18 +452,40 @@ fn process_cal(token: Pair<'_, Rule>) -> Result<Term, ParseError> {
 
 /// Parse "Q2, 24", "Q3 24", "Q2, 2024", "Q3 2024" strings
 fn process_quarter(token: Pair<'_, Rule>) -> Result<Term, ParseError> {
-    let q = token
-        .as_str()
-        .chars()
-        .nth(1)
-        .unwrap()
-        .to_string()
-        .parse::<i8>()
-        .unwrap();
-    let next = token.into_inner().next().unwrap();
-    let year = match next.as_rule() {
-        Rule::year => next.as_str().parse::<i16>().unwrap(),
-        Rule::yy => next.as_str().parse::<i16>().unwrap() + 2000,
+    let record = token.into_inner().next().unwrap();
+    let (q, year) = match record.as_rule() {
+        Rule::quarter_iso => {
+            let s = record.as_str();
+            let mut parts = s.split("-Q");
+            let year = parts
+                .next()
+                .unwrap()
+                .parse::<i16>()
+                .map_err(|_| ParseError(format!("invalid year in quarter: {}", s)))?;
+            let q = parts
+                .next()
+                .unwrap()
+                .parse::<i8>()
+                .map_err(|_| ParseError(format!("invalid quarter: {}", s)))?;
+            (q, year)
+        }
+        Rule::quarter_txt => {
+            let q = record
+                .as_str()
+                .chars()
+                .nth(1)
+                .unwrap()
+                .to_string()
+                .parse::<i8>()
+                .unwrap();
+            let next = record.into_inner().next_back().unwrap();
+            let year = match next.as_rule() {
+                Rule::year => next.as_str().parse::<i16>().unwrap(),
+                Rule::yy => next.as_str().parse::<i16>().unwrap() + 2000,
+                _ => unreachable!(),
+            };
+            (q, year)
+        }
         _ => unreachable!(),
     };
     let start = date(year, (q - 1) * 3 + 1, 1);

@@ -139,10 +139,15 @@ update_nyiso_zonal_uplift:
     cargo build --bin update_nyiso_zonal_uplift --release
     cp ./target/release/update_nyiso_zonal_uplift ~/Software
 
+update_weather_canada_daily:
+    cargo build --bin update_weather_canada_daily --release
+    cp ./target/release/update_weather_canada_daily ~/Software
+
 server_bust:
-    cargo test
+    CARGO_BUILD_JOBS=1 cargo test -- --test-threads=1
     cargo build --bin server_bust --release
     cp -f ./target/release/server_bust ~/Software
+    cp -r .env ~/Software
 
 string_speed:
     cargo build --example string_speed --release 

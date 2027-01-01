@@ -14,7 +14,7 @@ use crate::db::{
         electricity_demand_prelim::HqPrelimTotalDemandArchive, fuel_mix::HqFuelMixArchive,
     },
     ieso::{
-        da_lmp_area::IesoDaLmpAreaArchive, generation_output_by_fuel::IesoGenOutputByFuelArchive,
+        da_lmp_area::IesoDaLmpAreaArchive, fuel_mix::IesoFuelMixArchive,
         rt_lmp_area::IesoRtLmpAreaArchive, rt_lmp_nodes::IesoRtLmpNodalArchive,
         rt_lmp_zones::IesoRtLmpZonalArchive, vgforecast_summary::IesoVGForecastSummaryArchive,
     },
@@ -188,12 +188,10 @@ impl ProdDb {
         }
     }
 
-    pub fn ieso_generation_output_by_fuel() -> IesoGenOutputByFuelArchive {
-        IesoGenOutputByFuelArchive {
+    pub fn ieso_fuel_mix() -> IesoFuelMixArchive {
+        IesoFuelMixArchive {
             base_dir: "/home/adrian/Downloads/Archive/Ieso/GenerationOutputByFuel".to_string(),
-            duckdb_path:
-                "/home/adrian/Downloads/Archive/DuckDB/ieso/generation_output_by_fuel.duckdb"
-                    .to_string(),
+            duckdb_path: "/home/adrian/Downloads/Archive/DuckDB/ieso/fuel_mix.duckdb".to_string(),
         }
     }
 
@@ -635,7 +633,7 @@ impl ProdDb {
                     .to_string(),
         }
     }
-    
+
     pub fn weather_canada_daily() -> WeatherCanadaDailyArchive {
         WeatherCanadaDailyArchive {
             base_dir: "/home/adrian/Downloads/Archive/Weather/Canada".to_string(),
@@ -650,7 +648,6 @@ impl crate::api::epa::hourly_emissions::EpaEmissionsDbProvider for ProdDb {
         ProdDb::epa_hourly_emissions(state).duckdb_path
     }
 }
-
 
 #[derive(Clone)]
 pub struct ScratchArchive {

@@ -209,22 +209,51 @@ pub fn process_quarter(token: Pair<'_, Rule>) -> Result<Quarter, ParseError> {
     let record = token.into_inner().next().unwrap();
     match record.as_rule() {
         Rule::quarter => process_quarter_iso(record), // "2023-Q1"
-        // Rule::quarter_txt => process_quarter_txt(record), // "Q123", "Q1-23", "Q1-2023"
+        Rule::quarter_iso => process_quarter_iso(record), // "2023-Q1"
+        Rule::quarter_txt => process_quarter_txt(record), // "Q1,23", "Q1 2023"
         _ => unreachable!(),
     }
 }
 
 /// Parse "2023-Q1" like strings.    
 pub fn process_quarter_iso(token: Pair<'_, Rule>) -> Result<Quarter, ParseError> {
-    let v: Vec<_> = token.as_str().split('-').collect();
-    // println!("v={:?}", v);
-    let year = v[0].parse::<i16>().unwrap();
-    let m = v[1].parse::<i8>().unwrap();
-    let dt = jc::Date::new(year, m, 1);
+    let s = token.as_str();
+    let (year_text, quarter_text) = s
+        .split_once("-Q")
+        .ok_or_else(|| ParseError(format!("Invalid quarter: {}", s)))?;
+    let year = year_text
+        .parse::<i16>()
+        .map_err(|_| ParseError(format!("Invalid year in quarter: {}", s)))?;
+    let q = quarter_text
+        .parse::<i8>()
+        .map_err(|_| ParseError(format!("Invalid quarter: {}", s)))?;
+    let month = (q - 1) * 3 + 1;
+    let dt = jc::Date::new(year, month, 1);
     match dt {
         Ok(dt) => Ok(Quarter { start_date: dt }),
         Err(e) => Err(ParseError(format!("{}", e))),
     }
+}
+
+pub fn process_quarter_txt(token: Pair<'_, Rule>) -> Result<Quarter, ParseError> {
+    let s = token.as_str();
+    let q = s
+        .chars()
+        .nth(1)
+        .and_then(|q| q.to_digit(10))
+        .map(|q| q as i8)
+        .ok_or_else(|| ParseError(format!("Invalid quarter: {}", s)))?;
+    let year_text = s
+        .trim_start_matches('Q')
+        .trim_start_matches(|c: char| c.is_ascii_digit())
+        .trim_start_matches(|c: char| c == ',' || c == ' ')
+        .trim();
+    let year = if year_text.len() == 2 {
+        year_text.parse::<i16>().map_err(|_| ParseError(format!("Invalid year in quarter: {}", s)))? + 2000
+    } else {
+        year_text.parse::<i16>().map_err(|_| ParseError(format!("Invalid year in quarter: {}", s)))?
+    };
+    Ok(quarter(year, q))
 }
 
 #[cfg(test)]
